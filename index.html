@@ -104,6 +104,11 @@
       padding: 0;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
       background-color: var(--bg-page);
@@ -113,6 +118,7 @@
     }
 
     .container {
+      width: 100%;
       max-width: 960px;
       margin: 0 auto;
       padding: 16px;
@@ -148,6 +154,8 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
       color: var(--primary);
+      max-width: 100%;
+      word-break: keep-all;
     }
 
     .live-clock-box {
@@ -158,6 +166,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 8px 14px;
+      max-width: 100%;
     }
 
     .live-date-group {
@@ -197,6 +206,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .utility-btns {
@@ -287,12 +297,11 @@
       white-space: nowrap;
     }
 
-    /* 교시 선택 바 (조회 ~ 교시별 ~ 종례) */
+    /* 교시 선택 바 (모바일에서 모아보기 쉽도록 그리드화) */
     .period-selector-bar {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 8px;
       padding: 10px 12px;
       margin-bottom: 12px;
       background: var(--bg-subtle);
@@ -300,20 +309,34 @@
       border-radius: 10px;
     }
 
+    .period-bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .period-bar-title {
       font-size: 12px;
       font-weight: 800;
       color: var(--text-muted);
-      margin-right: 4px;
       white-space: nowrap;
+    }
+
+    .period-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 6px;
+      width: 100%;
     }
 
     .period-chip-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 11px;
-      border-radius: 999px;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-main);
@@ -321,6 +344,8 @@
       font-weight: 800;
       cursor: pointer;
       transition: all 0.15s ease;
+      min-width: 0;
+      white-space: nowrap;
     }
 
     .period-chip-btn:hover {
@@ -336,7 +361,7 @@
     }
 
     .period-chip-time {
-      font-size: 11px;
+      font-size: 10.5px;
       opacity: 0.85;
       font-variant-numeric: tabular-nums;
     }
@@ -346,8 +371,9 @@
       color: #ffffff;
       font-size: 10px;
       font-weight: 900;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 999px;
+      line-height: 1.2;
     }
 
     .period-chip-btn.active .period-chip-badge {
@@ -397,15 +423,16 @@
     }
 
     .tab-btn {
-      padding: 11px 12px;
+      padding: 11px 8px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.15s ease;
+      word-break: keep-all;
     }
 
     .tab-btn:hover:not(:disabled) {
@@ -441,6 +468,7 @@
       padding: 18px 20px;
       box-shadow: var(--shadow-sm);
       margin-bottom: 16px;
+      max-width: 100%;
     }
 
     .card-title {
@@ -475,6 +503,7 @@
       color: var(--text-main);
       font-size: 13px;
       font-family: inherit;
+      max-width: 100%;
     }
 
     input:focus,
@@ -512,8 +541,8 @@
     }
 
     .btn-sm {
-      padding: 8px 13px;
-      font-size: 13px;
+      padding: 7px 11px;
+      font-size: 12.5px;
     }
 
     .btn-primary {
@@ -561,11 +590,11 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
@@ -597,7 +626,7 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
       border-radius: 9px;
-      padding: 7px 6px;
+      padding: 7px 4px;
       text-align: center;
     }
 
@@ -613,7 +642,7 @@
       font-weight: 900;
     }
 
-    /* 학생 명렬표 행 & 상태 배지 (1인 1줄 슬림 레이아웃) */
+    /* 학생 명렬표 행 & 상태 배지 */
     .student-list {
       display: flex;
       flex-direction: column;
@@ -823,15 +852,49 @@
 
     @media (max-width: 640px) {
       .container {
-        padding: 10px;
+        padding: 8px;
       }
       .card {
-        padding: 12px 12px;
+        padding: 12px 10px;
         margin-bottom: 10px;
       }
       .header-card {
-        padding: 12px 14px;
+        padding: 12px;
         margin-bottom: 10px;
+        gap: 8px;
+      }
+      .header-title h1 {
+        font-size: 17px;
+      }
+      .live-clock-box {
+        padding: 6px 10px;
+        gap: 10px;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .live-clock {
+        font-size: 24px;
+      }
+      /* 모바일에서 교시 버튼들을 3~4열로 깔끔하게 모아 표시 */
+      .period-chip-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .period-chip-btn {
+        padding: 6px 4px;
+        font-size: 11.5px;
+        gap: 2px;
+      }
+      .period-chip-time {
+        font-size: 10px;
+      }
+      .tabs {
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+      .tab-btn {
+        padding: 9px 4px;
+        font-size: 12.5px;
       }
       .student-row {
         padding: 5px 8px;
@@ -856,7 +919,152 @@
       }
     }
 
-    /* 큰 글씨 모드 (교실 모니터·태블릿용) */
+    @media (max-width: 380px) {
+      .period-chip-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .period-chip-time {
+        display: none;
+      }
+    }
+
+    /* 1) 작은 글씨 모드 (한눈에 들어오는 콤팩트 뷰) */
+    body.small-text-mode .header-card {
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    body.small-text-mode .header-title h1 {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    body.small-text-mode .role-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+    }
+
+    body.small-text-mode .live-date {
+      font-size: 11px;
+    }
+
+    body.small-text-mode .threshold-info {
+      font-size: 10.5px;
+    }
+
+    body.small-text-mode .live-clock {
+      font-size: 20px;
+    }
+
+    body.small-text-mode .tab-btn {
+      font-size: 11.5px;
+      padding: 7px 6px;
+    }
+
+    body.small-text-mode .card {
+      padding: 10px 10px;
+      margin-bottom: 8px;
+    }
+
+    body.small-text-mode .period-selector-bar {
+      padding: 7px 8px;
+      margin-bottom: 8px;
+      gap: 5px;
+    }
+
+    body.small-text-mode .period-chip-grid {
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 4px;
+    }
+
+    body.small-text-mode .period-chip-btn {
+      padding: 4px 4px;
+      font-size: 11px;
+    }
+
+    body.small-text-mode .period-chip-time {
+      font-size: 9.5px;
+    }
+
+    body.small-text-mode .stat-box {
+      padding: 4px 3px;
+    }
+
+    body.small-text-mode .stat-label {
+      font-size: 10px;
+    }
+
+    body.small-text-mode .stat-value {
+      font-size: 13.5px;
+    }
+
+    body.small-text-mode .student-list {
+      gap: 2.5px;
+    }
+
+    body.small-text-mode .student-row {
+      padding: 3.5px 7px;
+      gap: 4px;
+      border-radius: 7px;
+    }
+
+    body.small-text-mode .student-no {
+      font-size: 10.5px;
+      padding: 1px 5px;
+    }
+
+    body.small-text-mode .student-name {
+      font-size: 12px;
+    }
+
+    body.small-text-mode .status-pill {
+      font-size: 10.5px;
+      padding: 2px 6px;
+    }
+
+    body.small-text-mode .status-time-big {
+      font-size: 11px;
+    }
+
+    body.small-text-mode .row-compact-btn {
+      padding: 3px 6px !important;
+      font-size: 10.5px !important;
+    }
+
+    body.small-text-mode .btn-sm {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+
+    body.small-text-mode .inline-time-input {
+      width: 58px !important;
+      padding: 3px 4px !important;
+      font-size: 10.5px !important;
+    }
+
+    body.small-text-mode .inline-absent-box select,
+    body.small-text-mode .inline-reason-input {
+      padding: 3px 5px !important;
+      font-size: 10.5px !important;
+    }
+
+    body.small-text-mode .inline-reason-input {
+      width: 95px !important;
+    }
+
+    body.small-text-mode input[type="text"],
+    body.small-text-mode select,
+    body.small-text-mode table {
+      font-size: 11.5px;
+    }
+
+    body.small-text-mode th,
+    body.small-text-mode td {
+      padding: 6px 8px;
+    }
+
+    /* 2) 큰 글씨 모드 (교실 모니터·태블릿용) */
     body.large-text-mode .header-title h1 {
       font-size: 24px;
     }
@@ -967,16 +1175,19 @@
       color: var(--text-muted);
     }
 
-    /* 입장 오버레이 */
+    /* 입장 오버레이 (모바일에서 네모칸 삐져나감 방지) */
     .overlay {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
+      overflow-y: auto;
       z-index: 1000;
     }
 
@@ -988,17 +1199,44 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px 18px;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
+      margin: auto;
       box-shadow: var(--shadow-md);
+      overflow: hidden;
     }
 
     .mode-switch-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 14px 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+      width: 100%;
+    }
+
+    .mode-switch-grid .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      white-space: normal;
+      word-break: keep-all;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 420px) {
+      .overlay {
+        padding: 10px;
+      }
+      .modal-card {
+        padding: 16px 14px;
+        border-radius: 14px;
+      }
+      .mode-switch-grid .btn {
+        font-size: 12px;
+        padding: 8px 4px;
+      }
     }
 
     .form-group {
@@ -1024,6 +1262,7 @@
       font-weight: 700;
       min-height: 20px;
       margin-bottom: 8px;
+      word-break: keep-all;
     }
 
     /* 토스트 메시지 */
@@ -1034,13 +1273,14 @@
       transform: translateX(-50%) translateY(20px);
       background: #1e293b;
       color: #ffffff;
-      padding: 10px 18px;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      max-width: calc(100vw - 24px);
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s;
@@ -1076,8 +1316,8 @@
   <!-- 첫 화면: 관리자·제작 모드 vs 참여자(학급 담당자) 모드 입장 오버레이 -->
   <div id="entryOverlay" class="overlay show" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <h2 style="font-size: 19px; font-weight: 800; margin-bottom: 4px;">🏫 학급 출결·지각 체크 입장</h2>
-      <p style="font-size: 13px; color: var(--text-muted);">
+      <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">🏫 학급 출결·지각 체크 입장</h2>
+      <p style="font-size: 12.5px; color: var(--text-muted); word-break: keep-all;">
         접속하실 역할을 선택한 뒤 공유 방 코드와 PIN을 입력해 주세요.
       </p>
 
@@ -1101,7 +1341,7 @@
       <div id="teacherPinBox" class="form-group" style="display: none;">
         <label for="teacherPinInput">교사 전용 PIN 번호 (담임반 PIN 또는 교과 전체 PIN)</label>
         <input type="password" id="teacherPinInput" placeholder="교사 전용 PIN 입력" />
-        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px; word-break: keep-all;">
           - 담임 PIN은 해당 반이 고정되며, 교과 교사 PIN은 전 학년·반을 이동하며 교시별 지각을 입력할 수 있습니다.
         </p>
       </div>
@@ -1131,7 +1371,7 @@
         </div>
         <div class="utility-btns">
           <button type="button" id="toggleThemeBtn" class="btn btn-sm" title="라이트/다크 테마 전환">🌙 다크</button>
-          <button type="button" id="toggleFontSizeBtn" class="btn btn-sm" title="교실 화면용 큰 글씨 전환">🔍 글씨 크게</button>
+          <button type="button" id="toggleFontSizeBtn" class="btn btn-sm" title="글씨 크기 전환 (보통 → 크게 → 작게)">🔍 글씨: 보통</button>
           <button type="button" id="switchRoleBtn" class="btn btn-sm">🔒 모드·방 전환</button>
         </div>
       </div>
@@ -1147,11 +1387,13 @@
     <!-- 1. 일일 지각 체크 탭 -->
     <section id="tab-daily" class="tab-panel active">
       <div class="card">
-        <!-- 조종례 및 1~7교시 선택 바 -->
+        <!-- 조종례 및 1~7교시 선택 바 (모바일 컴팩트 그리드) -->
         <div class="period-selector-bar">
-          <span class="period-bar-title">🕒 체크 교시:</span>
-          <div id="periodSelectorList" style="display:flex; flex-wrap:wrap; gap:6px; flex:1;"></div>
-          <button type="button" id="autoCurrentPeriodBtn" class="btn btn-sm" title="현재 시각에 해당하는 교시로 자동 이동">현재 교시 맞춤</button>
+          <div class="period-bar-header">
+            <span class="period-bar-title">🕒 체크 교시 선택:</span>
+            <button type="button" id="autoCurrentPeriodBtn" class="btn btn-sm" style="padding: 4px 9px; font-size: 11.5px;" title="현재 시각에 해당하는 교시로 자동 이동">현재 교시 맞춤</button>
+          </div>
+          <div id="periodSelectorList" class="period-chip-grid"></div>
         </div>
 
         <div class="filter-bar">
@@ -1164,7 +1406,7 @@
           </div>
           <select id="gradeFilterSelect" aria-label="학년 선택"></select>
           <select id="classFilterSelect" aria-label="반 선택"></select>
-          <input type="text" id="searchStudentInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 140px;" />
+          <input type="text" id="searchStudentInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 130px;" />
           <label class="unmarked-toggle-label" title="아직 체크하지 않은 학생만 표시">
             <input type="checkbox" id="unmarkedOnlyCheckbox" />
             <span>미체크만 보기</span>
@@ -1178,9 +1420,9 @@
         <!-- 빠른 수기 입실 입력 바 (학번 또는 이름 + 입실 시각/지연 분) -->
         <div class="quick-manual-bar">
           <span class="quick-manual-label">⚡ 빠른 수기 입실:</span>
-          <input type="text" id="quickStudentInput" list="quickStudentDatalist" placeholder="학번(10101) 또는 이름 입력" style="width: 245px; max-width: 100%;" autocomplete="off" />
+          <input type="text" id="quickStudentInput" list="quickStudentDatalist" placeholder="학번(10101) 또는 이름 입력" style="width: 220px; max-width: 100%;" autocomplete="off" />
           <datalist id="quickStudentDatalist"></datalist>
-          <input type="text" id="quickTimeInput" placeholder="입실 시각(085400) 또는 +4 (늦은 분)" maxlength="8" style="width: 295px; max-width: 100%; font-variant-numeric: tabular-nums;" />
+          <input type="text" id="quickTimeInput" placeholder="입실 시각(085400) 또는 +4 (늦은 분)" maxlength="8" style="width: 260px; max-width: 100%; font-variant-numeric: tabular-nums;" />
           <button type="button" id="quickCheckInSubmitBtn" class="btn btn-primary btn-sm">입실 기록</button>
         </div>
 
@@ -1191,7 +1433,7 @@
         <div id="dailyReportCopyBox" class="quick-manual-bar" style="display: none; flex-direction: column; align-items: stretch; gap: 8px;">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
             <span id="dailyReportBoxTitle" class="quick-manual-label">📋 전체 출결현황 텍스트 (바로 붙여넣기용)</span>
-            <div class="action-group">
+            <div class="action-group" style="flex-wrap: wrap;">
               <select id="dailyReportTypeSelect" style="padding: 5px 10px; font-size: 12px; font-weight: 700;">
                 <option value="all_status">📋 전체 출결현황 (모든 사유)</option>
                 <option value="unexcused_only">🚨 미인정 명단만 (미인정·미인정결)</option>
@@ -1254,7 +1496,7 @@
             <option value="absent:미인정결">❌ 결석 · 미인정결만</option>
             <option value="absent:기타결">❌ 결석 · 기타결만</option>
           </select>
-          <input type="text" id="summarySearchInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 140px;" />
+          <input type="text" id="summarySearchInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 130px;" />
         </div>
         <div class="table-wrap">
           <table>
@@ -1283,16 +1525,16 @@
         <div class="card-title">⏰ 조회(기본 등교) 기준 시간 & 관리자 비밀번호 설정</div>
         <div class="filter-bar" style="gap: 12px;">
           <label style="font-size: 14px; font-weight: 800;">조회(등교) 기준 시각:</label>
-          <input type="text" id="thresholdTimeInput" value="08:30:00" placeholder="예: 083000 또는 08:30:00" maxlength="8" style="width: 175px; padding: 10px 14px; font-size: 16px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums;" />
-          <label style="font-size: 14px; font-weight: 800; margin-left: 6px;">관리자 PIN:</label>
-          <input type="text" id="setupAdminPinInput" placeholder="비워두면 PIN 없음" style="width: 185px; padding: 10px 14px; font-size: 16px; font-weight: 700;" />
+          <input type="text" id="thresholdTimeInput" value="08:30:00" placeholder="예: 083000 또는 08:30:00" maxlength="8" style="width: 165px; padding: 10px 14px; font-size: 15px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums;" />
+          <label style="font-size: 14px; font-weight: 800;">관리자 PIN:</label>
+          <input type="text" id="setupAdminPinInput" placeholder="비워두면 PIN 없음" style="width: 175px; padding: 10px 14px; font-size: 15px; font-weight: 700;" />
           <button type="button" id="saveGeneralSettingsBtn" class="btn btn-primary" style="padding: 10px 16px; font-size: 14px;">설정 저장</button>
         </div>
         <div class="filter-bar" style="gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
           <label style="font-size: 13px; font-weight: 800;">교시 지각 → 결과 자동전환 기준(분):</label>
           <input type="number" id="classLateToSkipMinsInput" min="1" max="50" value="15" style="width: 82px; padding: 8px 10px; font-size: 14px; font-weight: 800; text-align: center;" />
           <span style="font-size: 12px; color: var(--text-muted);">분 초과 시 <strong>결과[미인정]</strong> 자동 전환</span>
-          <label style="font-size: 13px; font-weight: 800; margin-left: 8px;">주간(월~금) 상습 교시지각 경고 기준:</label>
+          <label style="font-size: 13px; font-weight: 800;">주간(월~금) 상습 교시지각 경고 기준:</label>
           <input type="number" id="weeklyHabitualThresholdInput" min="1" max="35" value="5" style="width: 82px; padding: 8px 10px; font-size: 14px; font-weight: 800; text-align: center;" />
           <span style="font-size: 12px; color: var(--text-muted);">회 이상 시 이름 옆 경고 배지</span>
         </div>
@@ -1623,7 +1865,7 @@
       let selectedPeriodId = 'morning';
       let uiPrefs = {
         theme: 'auto',
-        largeText: false
+        fontScale: 'normal'
       };
 
       let appState = {
@@ -1799,7 +2041,7 @@
         if (!appState.records[dateStr] || typeof appState.records[dateStr] !== 'object') {
           appState.records[dateStr] = {};
         }
-        if (!appState.records[dateStr][periodId] || typeof appState.records[dateStr][periodId] !== 'object') {
+        if (!appState.records[dateStr][periodId] || typeof appState.records[dateStr][periodId] === 'object') {
           appState.records[dateStr][periodId] = {};
           if (periodId === 'morning') {
             Object.keys(appState.records[dateStr]).forEach((k) => {
@@ -2408,10 +2650,22 @@
           themeBtn.textContent = effectiveDark ? '☀️ 라이트' : '🌙 다크';
         }
 
-        document.body.classList.toggle('large-text-mode', Boolean(uiPrefs.largeText));
+        document.body.classList.remove('small-text-mode', 'large-text-mode');
+        if (uiPrefs.fontScale === 'small') {
+          document.body.classList.add('small-text-mode');
+        } else if (uiPrefs.fontScale === 'large') {
+          document.body.classList.add('large-text-mode');
+        }
+
         if (fontBtn) {
-          fontBtn.classList.toggle('btn-active-toggle', Boolean(uiPrefs.largeText));
-          fontBtn.textContent = uiPrefs.largeText ? '🔍 보통 글씨' : '🔍 글씨 크게';
+          fontBtn.classList.toggle('btn-active-toggle', uiPrefs.fontScale !== 'normal');
+          if (uiPrefs.fontScale === 'small') {
+            fontBtn.textContent = '🔍 글씨: 작게';
+          } else if (uiPrefs.fontScale === 'large') {
+            fontBtn.textContent = '🔍 글씨: 크게';
+          } else {
+            fontBtn.textContent = '🔍 글씨: 보통';
+          }
         }
       }
 
@@ -2422,7 +2676,13 @@
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
               uiPrefs.theme = ['light', 'dark', 'auto'].includes(parsed.theme) ? parsed.theme : 'auto';
-              uiPrefs.largeText = Boolean(parsed.largeText);
+              if (['small', 'normal', 'large'].includes(parsed.fontScale)) {
+                uiPrefs.fontScale = parsed.fontScale;
+              } else if (parsed.largeText) {
+                uiPrefs.fontScale = 'large';
+              } else {
+                uiPrefs.fontScale = 'normal';
+              }
             }
           }
         } catch (err) {}
@@ -2541,7 +2801,7 @@
           return `
             <button type="button" class="period-chip-btn ${activeClass}" onclick="window._selectPeriod('${escapeHtml(p.id)}')">
               <span>${escapeHtml(p.label)}</span>
-              <span class="period-chip-time">(${timeShort})</span>
+              <span class="period-chip-time">${timeShort}</span>
               ${countBadge}
             </button>
           `;
@@ -3376,10 +3636,17 @@
         });
 
         document.getElementById('toggleFontSizeBtn').addEventListener('click', () => {
-          uiPrefs.largeText = !uiPrefs.largeText;
+          const order = ['normal', 'large', 'small'];
+          const nextIdx = (order.indexOf(uiPrefs.fontScale) + 1) % order.length;
+          uiPrefs.fontScale = order[nextIdx];
           applyUiPreferences();
           saveUiPreferences();
-          showToast(uiPrefs.largeText ? '큰 글씨 모드가 켜졌습니다.' : '기본 글씨 크기로 전환되었습니다.');
+          const msgMap = {
+            small: '작은 글씨(한눈에 보기) 모드로 전환되었습니다.',
+            normal: '보통 글씨 크기로 전환되었습니다.',
+            large: '큰 글씨(교실 화면용) 모드로 전환되었습니다.'
+          };
+          showToast(msgMap[uiPrefs.fontScale]);
         });
 
         document.getElementById('selectAdminModeBtn').addEventListener('click', () => {
