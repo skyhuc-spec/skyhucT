@@ -3,142 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>학급 실시간 출결 체크 앱</title>
+  <title>학급 실시간 지각·출결 체크 앱</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f5f8;
       --card: #ffffff;
       --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --ok: #059669;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
     }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-soft: #1e3a8a;
+      --ok-bg: #14532d;
+      --ok-text: #bbf7d0;
+      --warn-bg: #78350f;
+      --warn-text: #fde68a;
+      --bad-bg: #7f1d1d;
+      --bad-text: #fecaca;
+    }
+    body.large-text { font-size: 17px; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
+      transition: background 0.2s, color 0.2s;
     }
-    .wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    header.top-bar {
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px; }
+    .topbar {
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 14px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .title-area h1 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-    }
-    .title-area .sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
+    .topbar-title { display: flex; flex-direction: column; gap: 3px; }
+    .topbar-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .topbar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--sub); }
+    .clock-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
       font-weight: 700;
-      cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .card h2, .card h3 {
-      margin: 0 0 10px;
-      font-size: 16px;
-    }
-    .row-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    input[type="text"], textarea, select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
+    .clock-pill.late-alert { background: var(--bad-bg); color: var(--bad-text); }
+    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    button, input, select, textarea {
+      font-family: inherit;
       color: var(--text);
     }
     button {
-      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--text);
-      font-weight: 700;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
       cursor: pointer;
     }
-    button.btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    button.active-period { background: var(--accent); color: #fff; border-color: var(--accent); }
+    input, select, textarea {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.86rem;
     }
-    button.btn-primary:hover { background: var(--primary-hover); }
-    button.btn-danger {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #fff;
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .nav-tab { padding: 8px 14px; border-radius: 10px; font-weight: 700; }
+    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .period-bar {
+    .hidden { display: none !important; }
+    .period-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .control-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .period-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-    }
-    .period-btn.active {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
     .student-row {
       display: flex;
@@ -146,121 +125,147 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 8px;
-      background: #fff;
+      margin-bottom: 6px;
+      background: var(--card);
     }
-    .student-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      min-width: 190px;
-    }
+    .student-row.status-present { background: rgba(22, 163, 74, 0.06); }
+    .student-row.status-late { background: rgba(217, 119, 6, 0.08); }
+    .student-row.status-bad { background: rgba(220, 38, 38, 0.08); }
+    .student-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 210px; flex: 1; }
+    .student-name { font-weight: 700; }
     .badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: #f3f4f6;
-      color: #374151;
-    }
-    .badge-ok { background: #dcfce7; color: #166534; }
-    .badge-warn { background: #fef3c7; color: #92400e; }
-    .badge-bad { background: #fee2e2; color: #991b1b; }
-    .actions-group {
-      display: flex;
-      flex-wrap: wrap;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
-    .reason-input {
-      width: 150px !important;
-      font-size: 13px !important;
-      padding: 6px 8px !important;
+    .badge-gray { background: rgba(107, 114, 128, 0.16); color: var(--sub); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
+    .student-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .reason-box { width: 155px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--sub); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: rgba(148, 163, 184, 0.12); font-weight: 700; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
     }
-    .muted { color: var(--muted); font-size: 13px; }
-    .hidden { display: none !important; }
-    pre.report-box {
-      background: #f9fafb;
-      border: 1px solid var(--line);
+    pre.copy-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 12px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.08);
       white-space: pre-wrap;
-      font-size: 13px;
-      margin: 10px 0 0;
+      font-size: 0.84rem;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      border: 1px solid var(--line);
-      padding: 8px;
-      text-align: left;
-    }
-    th { background: #f9fafb; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top-bar">
-      <div class="title-area">
-        <h1>📋 학급 실시간 출결 체크 앱</h1>
-        <div class="sub">
-          방 코드: <strong id="displayRoomCode">기본반</strong> ·
-          <span id="liveClock">00:00:00</span> ·
-          <span id="fbStatusBadge" class="badge">로컬 모드</span>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>📋 학급 실시간 지각·출결 체크</h1>
+        <div class="topbar-meta">
+          <span>방 코드: <strong id="roomBadge">기본방</strong></span>
+          <span>권한: <strong id="roleBadge">관리자</strong></span>
+          <span id="clockBadge" class="clock-pill">00:00:00</span>
+          <span id="syncStatusBadge" class="badge badge-gray">로컬 저장 중</span>
         </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input id="dateInput" type="text" placeholder="2026-11-30" style="width:130px;" />
-        <button id="applyDateBtn" type="button">날짜 적용</button>
+      <div class="toolbar-actions">
+        <input id="dateInput" type="text" placeholder="2026-11-30" style="width:120px;" />
+        <button id="applyDateBtn" type="button">날짜 이동</button>
+        <button id="themeToggleBtn" type="button">🌙 다크</button>
+        <button id="fontSizeToggleBtn" type="button">🔍 큰글씨</button>
+        <button id="openAccessBtn" type="button">🔐 방·권한</button>
       </div>
     </header>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="daily" type="button">일일 출결 체크</button>
-      <button class="tab-btn" data-tab="stats" type="button">누적 기록 모아보기</button>
-      <button class="tab-btn" data-tab="setup" type="button">⚙️ 기초 작업</button>
+    <div id="accessBox" class="panel hidden">
+      <h3 style="margin-top:0;">🔐 방 코드 및 입장 권한 설정</h3>
+      <div class="grid-2">
+        <div class="field-group">
+          <label>방 코드 (함께 쓸 기기는 동일하게 입력)</label>
+          <input id="accessRoomInput" type="text" placeholder="예: 3-1반 또는 한들3-1" />
+        </div>
+        <div class="field-group">
+          <label>입장 역할</label>
+          <select id="accessRoleSelect">
+            <option value="admin">관리자·담임 (전체 설정 및 출결)</option>
+            <option value="teacher">교과·담임 교사 (출결 입력 및 조회)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>접속 PIN (선택 · 설정 시 일치해야 진입)</label>
+          <input id="accessPinInput" type="password" placeholder="PIN 번호" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="saveAccessBtn" class="primary" type="button">방·권한 적용</button>
+        <button id="closeAccessBtn" type="button">닫기</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button id="tabDailyBtn" class="nav-tab active" type="button">✅ 일일 출결 체크</button>
+      <button id="tabStatsBtn" class="nav-tab" type="button">📊 누적 기록 모아보기</button>
+      <button id="tabSetupBtn" class="nav-tab" type="button">⚙️ 기초 작업</button>
     </nav>
 
-    <!-- 1. 일일 출결 체크 -->
-    <section id="tab-daily" class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0;">교시별 출결 입력</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="allPresentBtn" class="btn-primary" type="button">미체크 전원 정시입실</button>
-          <button id="copyAllBtn" type="button">📋 전체 출결현황 복사</button>
+    <!-- 일일 출결 체크 -->
+    <section id="panelDaily" class="panel">
+      <div id="periodBar" class="period-bar"></div>
+
+      <div class="control-bar">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <input id="searchInput" type="text" placeholder="이름·번호 검색..." style="width:150px;" />
+          <input id="quickTimeInput" type="text" placeholder="빠른 입실/지연분 (+4, 0852)" style="width:185px;" />
+          <button id="quickTimeApplyBtn" type="button">시각·분 반영</button>
+          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; margin-left:4px;">
+            <input id="onlyUncheckedChk" type="checkbox" /> 미체크만 보기
+          </label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <button id="markAllOnTimeBtn" class="primary" type="button">미체크 전원 정시입실</button>
+          <button id="copyAllStatusBtn" type="button">📋 전체 출결현황 복사</button>
           <button id="copyUnexcusedBtn" type="button">🚨 미인정 명단만 복사</button>
-          <button id="clearPeriodBtn" class="btn-danger" type="button">현재 교시 초기화</button>
+          <button id="resetPeriodBtn" class="danger" type="button">현재 교시 초기화</button>
         </div>
       </div>
 
-      <div id="periodBar" class="period-bar"></div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <input id="searchStudentInput" type="text" placeholder="학생 이름 또는 번호 검색..." style="max-width:240px;" />
-        <input id="quickLateInput" type="text" placeholder="빠른 입실/지연분 (예: 홍길동 +4 또는 091000)" style="max-width:300px;" />
-        <button id="quickLateApplyBtn" type="button">빠른 반영</button>
-      </div>
-
-      <div id="studentList"></div>
-      <pre id="reportPreview" class="report-box hidden"></pre>
+      <div id="studentRows"></div>
+      <pre id="copyPreview" class="copy-preview hidden"></pre>
     </section>
 
-    <!-- 2. 누적 기록 모아보기 -->
-    <section id="tab-stats" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0;">누적 출결 및 교시지각 집계</h2>
-        <button id="exportCsvBtn" type="button">📥 CSV 다운로드</button>
+    <!-- 누적 기록 모아보기 -->
+    <section id="panelStats" class="panel hidden">
+      <div class="control-bar">
+        <h3 style="margin:0;">📊 누적 출결 및 주간 교시지각 집계</h3>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="exportCsvBtn" type="button">📥 CSV 내보내기</button>
+        </div>
       </div>
-      <p class="muted">
-        조회지각·조퇴·결과·결석 건수와 별도로, 설정한 기준 분(기본 15분) 이내의 교시 지연입실 횟수 및 총 지연 분을 함께 보여줍니다.
-      </p>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -270,89 +275,112 @@
               <th>조퇴</th>
               <th>결과</th>
               <th>결석</th>
-              <th>교시지각 (생활지도)</th>
+              <th>교시지각 (누적/분)</th>
               <th>상세 내역</th>
             </tr>
           </thead>
-          <tbody id="statsTbody"></tbody>
+          <tbody id="statsBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 3. 기초 작업 -->
-    <section id="tab-setup" class="card hidden">
-      <h2>⚙️ 기초 작업 설정</h2>
+    <!-- 기초 작업 -->
+    <section id="panelSetup" class="panel hidden">
+      <h3 style="margin-top:0;">⚙️ 기초 작업 및 설정</h3>
 
-      <div class="row-grid" style="margin-bottom:14px;">
-        <label class="field">
-          방 코드 (실시간 공유용)
-          <input id="roomCodeInput" type="text" value="기본반" />
-        </label>
-        <label class="field">
-          교시 지각 → 결과 자동전환 기준 (분)
-          <input id="resultThresholdInput" type="text" value="15" />
-        </label>
-        <label class="field">
-          주간(월~금) 상습 교시지각 경고 기준 (회)
-          <input id="weeklyWarnThresholdInput" type="text" value="5" />
-        </label>
+      <div class="grid-2">
+        <div class="field-group">
+          <label>방 코드</label>
+          <input id="setupRoomInput" type="text" />
+        </div>
+        <div class="field-group">
+          <label>교시 지각 → 결과 자동전환 기준 (분, 기본 15분)</label>
+          <input id="setupLateToResultMin" type="number" min="1" max="120" value="15" />
+        </div>
+        <div class="field-group">
+          <label>주간(월~금) 상습 교시지각 경고 기준 (회, 기본 5회)</label>
+          <input id="setupWeeklyWarnCount" type="number" min="1" max="50" value="5" />
+        </div>
+        <div class="field-group">
+          <label>입장 PIN (비워두면 PIN 없이 바로 진입)</label>
+          <input id="setupPinInput" type="text" placeholder="예: 1234" />
+        </div>
       </div>
 
-      <label class="field" style="margin-bottom:10px;">
-        학생 명렬표 (한 줄에 한 명: 예 10101 홍길동 / 1-1-1 홍길동 / 홍길동 10101)
-        <textarea id="rosterTextarea" rows="5" placeholder="10101 홍길동&#10;10102 김철수&#10;10103 이영희"></textarea>
-      </label>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:18px;">
-        <button id="saveRosterBtn" class="btn-primary" type="button">명렬표 저장</button>
-        <button id="saveGeneralBtn" type="button">방 코드·기준 설정 저장</button>
-        <span id="setupSaveMsg" class="muted"></span>
+      <div class="field-group">
+        <label>교시별 시작 시각 설정 (HH:MM)</label>
+        <div id="periodTimesGrid" class="grid-2"></div>
       </div>
 
-      <hr style="border:none; border-top:1px solid var(--line); margin:16px 0;" />
-
-      <h3>🔥 Firebase 실시간 동기화 설정</h3>
-      <p class="muted">
-        여러 기기에서 같은 방 코드로 출결을 실시간 공유하려면 Firebase 웹 설정값을 저장하세요. (`skyhuct-attendance` 값이 기본 입력되어 있습니다.)
-      </p>
-      <div class="row-grid" style="margin-bottom:10px;">
-        <label class="field">
-          apiKey
-          <input id="fbApiKey" type="text" />
-        </label>
-        <label class="field">
-          authDomain
-          <input id="fbAuthDomain" type="text" />
-        </label>
-        <label class="field">
-          projectId
-          <input id="fbProjectId" type="text" />
-        </label>
-        <label class="field">
-          storageBucket
-          <input id="fbStorageBucket" type="text" />
-        </label>
-        <label class="field">
-          messagingSenderId
-          <input id="fbMessagingSenderId" type="text" />
-        </label>
-        <label class="field">
-          appId
-          <input id="fbAppId" type="text" />
-        </label>
+      <div class="field-group">
+        <label>명렬표 일괄 입력 (한 줄에 한 명: 10101 홍길동 / 1-1-1 홍길동 / 홍길동 10101)</label>
+        <textarea id="rosterInput" rows="5" placeholder="10101 홍길동&#10;10102 김철수&#10;10103 이영희"></textarea>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <button id="saveFirebaseBtn" class="btn-primary" type="button">Firebase 설정 저장 및 연결</button>
-        <button id="testFirebaseBtn" type="button">연동 테스트</button>
-        <span id="fbResultMsg" class="muted"></span>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;">
+        <button id="saveRosterBtn" class="primary" type="button">명렬표 추가·업데이트</button>
+        <button id="saveSetupBtn" type="button">시간표·기준 설정 저장</button>
+        <button id="resetAllDataBtn" class="danger" type="button">전체 데이터 초기화</button>
+        <span id="rosterResultBadge" class="badge badge-ok hidden"></span>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h4 style="margin:0;">🕘 초기화 자동 백업 버전 관리 (최근 10개)</h4>
+        </div>
+        <div id="backupList"></div>
+      </div>
+
+      <div class="panel" id="firebaseConfigSection" style="margin-bottom:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h4 style="margin:0;">🔥 Firebase 실시간 동기화 설정 (Firestore)</h4>
+          <span id="fbCardBadge" class="badge badge-gray">미연결</span>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.84rem; color:var(--sub);">
+          여러 기기에서 같은 방 코드로 실시간 출결을 공유하려면 Firebase 웹 설정값을 저장하세요.
+        </p>
+        <div class="grid-2">
+          <div class="field-group">
+            <label>apiKey</label>
+            <input id="fbApiKey" type="text" />
+          </div>
+          <div class="field-group">
+            <label>authDomain</label>
+            <input id="fbAuthDomain" type="text" />
+          </div>
+          <div class="field-group">
+            <label>projectId</label>
+            <input id="fbProjectId" type="text" />
+          </div>
+          <div class="field-group">
+            <label>storageBucket</label>
+            <input id="fbStorageBucket" type="text" />
+          </div>
+          <div class="field-group">
+            <label>messagingSenderId</label>
+            <input id="fbMessagingSenderId" type="text" />
+          </div>
+          <div class="field-group">
+            <label>appId</label>
+            <input id="fbAppId" type="text" />
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button id="saveFbConfigBtn" class="primary" type="button">Firebase 설정 저장 및 연결</button>
+          <button id="testFbConfigBtn" type="button">연동 테스트</button>
+          <span id="fbActionMsg" style="font-size:0.84rem; font-weight:700;"></span>
+        </div>
       </div>
     </section>
   </div>
+
+  <div id="toastEl" class="toast hidden"></div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const DEFAULT_FB_CONFIG = {
+    const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyD62cfNZlH1q9p3j3YtL2vpwOvuSnpBiwQ",
       authDomain: "skyhuct-attendance.firebaseapp.com",
       projectId: "skyhuct-attendance",
@@ -361,99 +389,209 @@
       appId: "1:612443949696:web:9f536e09475110f898f465"
     };
 
-    const PERIODS = [
-      { id: "homeroom", label: "조회", startMin: 8 * 60 + 30, isClass: false },
-      { id: "p1", label: "1교시", startMin: 8 * 60 + 50, isClass: true },
-      { id: "p2", label: "2교시", startMin: 9 * 60 + 45, isClass: true },
-      { id: "p3", label: "3교시", startMin: 10 * 60 + 40, isClass: true },
-      { id: "p4", label: "4교시", startMin: 11 * 60 + 35, isClass: true },
-      { id: "p5", label: "5교시", startMin: 13 * 60 + 20, isClass: true },
-      { id: "p6", label: "6교시", startMin: 14 * 60 + 15, isClass: true },
-      { id: "p7", label: "7교시", startMin: 15 * 60 + 10, isClass: true },
-      { id: "dismissal", label: "종례", startMin: 16 * 60, isClass: false }
+    const DEFAULT_PERIODS = [
+      { id: "homeroom", label: "조회", start: "08:30", isClass: false },
+      { id: "p1", label: "1교시", start: "08:50", isClass: true },
+      { id: "p2", label: "2교시", start: "09:45", isClass: true },
+      { id: "p3", label: "3교시", start: "10:40", isClass: true },
+      { id: "p4", label: "4교시", start: "11:35", isClass: true },
+      { id: "p5", label: "5교시", start: "13:20", isClass: true },
+      { id: "p6", label: "6교시", start: "14:15", isClass: true },
+      { id: "p7", label: "7교시", start: "15:10", isClass: true },
+      { id: "dismissal", label: "종례", start: "16:00", isClass: false }
     ];
 
-    const STATE_KEY = "attendance_app_state_v2";
-    const FB_KEY = "attendance_app_fb_v2";
-    const CLIENT_ID = "c_" + Math.random().toString(36).slice(2, 9);
+    const STORAGE_KEY = "attendance_checker_main_state_v3";
+    const FB_STORAGE_KEY = "attendance_checker_fb_config_v3";
+    const SESSION_ID = "sess_" + Math.random().toString(36).slice(2, 9);
 
-    function todayStr() {
+    function formatToday() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    let state = {
-      date: todayStr(),
-      periodId: "p1",
-      roomCode: "기본반",
-      resultThresholdMin: 15,
-      weeklyWarnThreshold: 5,
-      students: [],
-      records: {} // records[date][periodId][studentId] = { status, category, reason, lateMin, timeStr }
-    };
-
-    let db = null;
-    let unsub = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STATE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed, records: parsed.records || {}, students: parsed.students || [] };
-        }
-      } catch (_) {}
-      if (!state.date) state.date = todayStr();
+    function timeToMinutes(hhmm) {
+      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
+      return h * 60 + m;
     }
 
-    function saveState(pushRemote = true) {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-      if (pushRemote && db) {
-        const room = (state.roomCode || "기본반").trim();
-        setDoc(doc(db, "attendanceRooms", room), {
-          stateJson: JSON.stringify(state),
-          updatedBy: CLIENT_ID,
+    let appState = {
+      date: formatToday(),
+      periodId: "p1",
+      roomCode: "기본방",
+      role: "admin",
+      pin: "",
+      dark: false,
+      largeText: false,
+      resultThresholdMin: 15,
+      weeklyWarnCount: 5,
+      periods: DEFAULT_PERIODS.map((p) => ({ ...p })),
+      students: [],
+      records: {}, // records[date][periodId][studentId] = { status, category, reason, lateMin, timeStr }
+      backups: []
+    };
+
+    let firestoreDb = null;
+    let firestoreUnsub = null;
+    let suppressRemotePush = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function pushBackup(reasonLabel) {
+      const snap = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString("ko-KR"),
+        label: reasonLabel,
+        studentsCount: appState.students.length,
+        data: JSON.parse(JSON.stringify({
+          students: appState.students,
+          records: appState.records,
+          periods: appState.periods
+        }))
+      };
+      appState.backups = [snap, ...(appState.backups || [])].slice(0, 10);
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            periods: Array.isArray(parsed.periods) && parsed.periods.length ? parsed.periods : DEFAULT_PERIODS.map((p) => ({ ...p })),
+            students: Array.isArray(parsed.students) ? parsed.students : [],
+            records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
+            backups: Array.isArray(parsed.backups) ? parsed.backups : []
+          };
+        }
+      } catch (_) {}
+      if (!appState.date) appState.date = formatToday();
+    }
+
+    function saveAppState(syncCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      if (syncCloud && !suppressRemotePush && firestoreDb) {
+        const room = (appState.roomCode || "기본방").trim();
+        setDoc(doc(firestoreDb, "attendanceRooms", room), {
+          payload: JSON.stringify(appState),
+          updatedBy: SESSION_ID,
           updatedAt: new Date().toISOString()
-        }, { merge: true }).catch((e) => console.error("동기화 저장 실패:", e));
+        }, { merge: true }).catch((err) => {
+          console.error("클라우드 동기화 오류:", err);
+        });
       }
     }
 
-    function parseRoster(text) {
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      return lines.map((line, idx) => {
-        const parts = line.split(/\s+/);
-        let code = "";
-        let name = "";
-        if (parts.length >= 2) {
-          if (/^\d{3,5}$|^[\d-]+$/.test(parts[0])) {
-            code = parts[0];
-            name = parts.slice(1).join(" ");
-          } else {
-            name = parts.slice(0, parts.length - 1).join(" ");
-            code = parts[parts.length - 1];
-          }
-        } else {
-          name = line;
-          code = String(idx + 1).padStart(2, "0");
-        }
-        return { id: `${code}_${name}_${idx}`, code, name };
-      });
+    function loadFirebaseConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || "null");
+        return { ...DEFAULT_FIREBASE_CONFIG, ...(saved || {}) };
+      } catch (_) {
+        return { ...DEFAULT_FIREBASE_CONFIG };
+      }
     }
 
-    function getEffectiveRecord(date, periodId, studentId) {
-      const dayRec = (state.records[date] || {});
+    function updateFirebaseBadges(connected, labelText) {
+      const topBadge = document.getElementById("syncStatusBadge");
+      const cardBadge = document.getElementById("fbCardBadge");
+      if (topBadge) {
+        topBadge.textContent = labelText || (connected ? "실시간 동기화 연결됨" : "로컬 저장 중");
+        topBadge.className = "badge " + (connected ? "badge-ok" : "badge-gray");
+      }
+      if (cardBadge) {
+        cardBadge.textContent = connected ? "연결됨" : "미연결";
+        cardBadge.className = "badge " + (connected ? "badge-ok" : "badge-gray");
+      }
+    }
+
+    async function initFirebase(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        updateFirebaseBadges(false, "로컬 저장 중");
+        return false;
+      }
+      const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+      firestoreDb = getFirestore(app);
+      updateFirebaseBadges(true, "실시간 동기화 연결됨");
+
+      const room = (appState.roomCode || "기본방").trim();
+      if (firestoreUnsub) {
+        firestoreUnsub();
+        firestoreUnsub = null;
+      }
+
+      firestoreUnsub = onSnapshot(doc(firestoreDb, "attendanceRooms", room), (snap) => {
+        if (!snap.exists()) return;
+        const remote = snap.data();
+        if (!remote || remote.updatedBy === SESSION_ID || !remote.payload) return;
+        try {
+          const remoteObj = JSON.parse(remote.payload);
+          suppressRemotePush = true;
+          appState = {
+            ...appState,
+            ...remoteObj,
+            date: appState.date,
+            periodId: appState.periodId
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          renderAll();
+        } catch (_) {
+        } finally {
+          suppressRemotePush = false;
+        }
+      }, () => {
+        updateFirebaseBadges(false, "동기화 확인 필요");
+      });
+
+      return true;
+    }
+
+    function parseRosterLines(text) {
+      return text
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const parts = line.split(/\s+/);
+          let code = "";
+          let name = "";
+          if (parts.length >= 2) {
+            if (/^\d{3,5}$|^[\d-]+$/.test(parts[0])) {
+              code = parts[0];
+              name = parts.slice(1).join(" ");
+            } else {
+              name = parts.slice(0, parts.length - 1).join(" ");
+              code = parts[parts.length - 1];
+            }
+          } else {
+            name = line;
+            code = String(idx + 1).padStart(2, "0");
+          }
+          return { id: `${code}_${name}_${idx}`, code, name };
+        });
+    }
+
+    function getEffectiveStudentRecord(dateStr, periodId, studentId) {
+      const dayRec = appState.records[dateStr] || {};
       const direct = (dayRec[periodId] || {})[studentId];
       if (direct) return { ...direct, inherited: false };
 
-      const idx = PERIODS.findIndex((p) => p.id === periodId);
+      const idx = appState.periods.findIndex((p) => p.id === periodId);
       for (let i = idx - 1; i >= 0; i--) {
-        const prevPid = PERIODS[i].id;
-        const prevRec = (dayRec[prevPid] || {})[studentId];
+        const prevPeriod = appState.periods[i];
+        const prevRec = (dayRec[prevPeriod.id] || {})[studentId];
         if (prevRec && (prevRec.status === "결석" || prevRec.status === "조퇴")) {
           return {
             ...prevRec,
             inherited: true,
-            fromPeriodLabel: PERIODS[i].label
+            fromLabel: prevPeriod.label
           };
         }
         if (prevRec && (prevRec.status === "정시입실" || prevRec.status === "지각" || prevRec.status === "결과")) {
@@ -463,407 +601,460 @@
       return null;
     }
 
-    function getWeeklyClassLateCount(studentId, targetDateStr) {
-      const base = new Date(targetDateStr + "T00:00:00");
+    function countWeeklyClassLate(studentId, dateStr) {
+      const base = new Date(dateStr + "T00:00:00");
       if (Number.isNaN(base.getTime())) return 0;
-      const day = base.getDay(); // 0=일, 1=월...6=토
-      const diffToMon = day === 0 ? -6 : 1 - day;
+      const dow = base.getDay();
+      const diffMon = dow === 0 ? -6 : 1 - dow;
       const mon = new Date(base);
-      mon.setDate(base.getDate() + diffToMon);
+      mon.setDate(base.getDate() + diffMon);
 
-      let count = 0;
+      let total = 0;
       for (let i = 0; i < 5; i++) {
         const cur = new Date(mon);
         cur.setDate(mon.getDate() + i);
         const ds = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-        const dayRec = state.records[ds] || {};
-        PERIODS.filter((p) => p.isClass).forEach((p) => {
-          const r = (dayRec[p.id] || {})[studentId];
-          if (r && r.status === "지각") count++;
+        const dayMap = appState.records[ds] || {};
+        appState.periods.filter((p) => p.isClass).forEach((p) => {
+          const rec = (dayMap[p.id] || {})[studentId];
+          if (rec && rec.status === "지각") total += 1;
         });
       }
-      return count;
+      return total;
     }
 
-    function setStudentStatus(studentId, status, opts = {}) {
-      const date = state.date;
-      const pid = state.periodId;
-      if (!state.records[date]) state.records[date] = {};
-      if (!state.records[date][pid]) state.records[date][pid] = {};
+    function recordStudentStatus(studentId, status, extra = {}) {
+      const dateStr = appState.date;
+      const pid = appState.periodId;
+      if (!appState.records[dateStr]) appState.records[dateStr] = {};
+      if (!appState.records[dateStr][pid]) appState.records[dateStr][pid] = {};
 
-      const existing = state.records[date][pid][studentId] || {};
-      const periodObj = PERIODS.find((p) => p.id === pid) || PERIODS[1];
+      const prev = appState.records[dateStr][pid][studentId] || {};
+      const periodObj = appState.periods.find((p) => p.id === pid) || appState.periods[0];
+      const now = new Date();
+      const nowStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
-      let finalStatus = status;
-      let category = opts.category || existing.category || "미인정";
-      let lateMin = opts.lateMin !== undefined ? opts.lateMin : (existing.lateMin || 0);
+      let nextStatus = status;
+      let nextCategory = extra.category || prev.category || "미인정";
+      let nextLateMin = extra.lateMin !== undefined ? extra.lateMin : (prev.lateMin || 0);
 
-      if (status === "지각" && periodObj.isClass) {
-        if (!lateMin || lateMin <= 0) {
-          const now = new Date();
-          const nowMin = now.getHours() * 60 + now.getMinutes();
-          lateMin = Math.max(1, nowMin - periodObj.startMin);
+      if (status === "지각") {
+        if (!nextCategory || nextCategory === "확인중") nextCategory = "미인정";
+        if (periodObj.isClass) {
+          if (!nextLateMin || nextLateMin <= 0) {
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+            nextLateMin = Math.max(1, nowMin - timeToMinutes(periodObj.start));
+          }
+          if (nextLateMin > Number(appState.resultThresholdMin || 15)) {
+            nextStatus = "결과";
+            nextCategory = "미인정";
+            showToast(`${appState.resultThresholdMin}분 초과로 결과[미인정] 전환됨`);
+          }
         }
-        if (lateMin > Number(state.resultThresholdMin || 15)) {
-          finalStatus = "결과";
-          category = "미인정";
-        } else {
-          category = "미인정";
-        }
-      } else if (status === "지각" && !existing.category) {
-        category = "미인정";
+      } else if (status === "정시입실") {
+        nextCategory = "정상";
+        nextLateMin = 0;
       }
 
-      const now = new Date();
-      const timeStr = opts.timeStr || existing.timeStr || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-      state.records[date][pid][studentId] = {
-        status: finalStatus,
-        category,
-        reason: opts.reason !== undefined ? opts.reason : (existing.reason || ""),
-        lateMin,
-        timeStr
+      appState.records[dateStr][pid][studentId] = {
+        status: nextStatus,
+        category: nextCategory,
+        reason: extra.reason !== undefined ? extra.reason : (prev.reason || ""),
+        lateMin: nextLateMin,
+        timeStr: extra.timeStr || prev.timeStr || nowStr
       };
 
-      saveState(true);
-      renderAll();
+      saveAppState(true);
+      renderDaily();
+      renderStats();
     }
 
-    function setStudentReason(studentId, reason) {
-      const date = state.date;
-      const pid = state.periodId;
-      if (!state.records[date]) state.records[date] = {};
-      if (!state.records[date][pid]) state.records[date][pid] = {};
-      const existing = state.records[date][pid][studentId] || { status: "확인중", category: "기타", lateMin: 0, timeStr: "" };
-      state.records[date][pid][studentId] = { ...existing, reason };
-      saveState(true);
+    function updateStudentReason(studentId, reasonText) {
+      const dateStr = appState.date;
+      const pid = appState.periodId;
+      if (!appState.records[dateStr]) appState.records[dateStr] = {};
+      if (!appState.records[dateStr][pid]) appState.records[dateStr][pid] = {};
+      const cur = appState.records[dateStr][pid][studentId] || {
+        status: "지각",
+        category: "미인정",
+        lateMin: 0,
+        timeStr: ""
+      };
+      appState.records[dateStr][pid][studentId] = { ...cur, reason: reasonText };
+      saveAppState(true);
     }
 
-    function renderPeriods() {
-      const bar = document.getElementById("periodBar");
-      bar.innerHTML = "";
-      PERIODS.forEach((p) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "period-btn" + (p.id === state.periodId ? " active" : "");
-        btn.textContent = p.label;
-        btn.addEventListener("click", () => {
-          state.periodId = p.id;
-          saveState(false);
-          renderAll();
-        });
-        bar.appendChild(btn);
+    function renderTopbar() {
+      document.getElementById("roomBadge").textContent = appState.roomCode || "기본방";
+      document.getElementById("roleBadge").textContent = appState.role === "admin" ? "관리자" : "교사";
+      document.getElementById("dateInput").value = appState.date;
+      document.body.classList.toggle("dark", !!appState.dark);
+      document.body.classList.toggle("large-text", !!appState.largeText);
+      document.getElementById("themeToggleBtn").textContent = appState.dark ? "☀️ 라이트" : "🌙 다크";
+    }
+
+    function renderDaily() {
+      const periodBar = document.getElementById("periodBar");
+      periodBar.innerHTML = "";
+      appState.periods.forEach((p) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = b.className = "period-btn" + (p.id === appState.periodId ? " active-period" : "");
+        b.textContent = `${p.label} (${p.start})`;
+        b.onclick = () => {
+          appState.periodId = p.id;
+          saveAppState(false);
+          renderDaily();
+        };
+        periodBar.appendChild(b);
       });
-      const curP = PERIODS.find((p) => p.id === state.periodId);
-      document.getElementById("clearPeriodBtn").textContent = `${curP ? curP.label : "현재 교시"} 초기화`;
-    }
 
-    function renderStudents() {
-      const listEl = document.getElementById("studentList");
-      const q = (document.getElementById("searchStudentInput").value || "").trim().toLowerCase();
-      listEl.innerHTML = "";
+      const curPeriod = appState.periods.find((p) => p.id === appState.periodId);
+      document.getElementById("resetPeriodBtn").textContent = `${curPeriod ? curPeriod.label : "현재 교시"} 기록 초기화`;
 
-      const filtered = state.students.filter((s) => !q || s.name.toLowerCase().includes(q) || String(s.code).toLowerCase().includes(q));
-      if (!filtered.length) {
-        listEl.innerHTML = `<p class="muted">등록된 학생이 없거나 검색 결과가 없습니다. [⚙️ 기초 작업]에서 명렬표를 등록해 주세요.</p>`;
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const onlyUnchecked = document.getElementById("onlyUncheckedChk").checked;
+      const container = document.getElementById("studentRows");
+      container.innerHTML = "";
+
+      const list = appState.students.filter((s) => {
+        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
+        if (onlyUnchecked && rec) return false;
+        if (!q) return true;
+        return s.name.toLowerCase().includes(q) || String(s.code).toLowerCase().includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--sub);">표시할 학생이 없습니다. [⚙️ 기초 작업]에서 명렬표를 등록해 주세요.</p>`;
         return;
       }
 
-      filtered.forEach((s) => {
-        const rec = getEffectiveRecord(state.date, state.periodId, s.id);
-        const weeklyLate = getWeeklyClassLateCount(s.id, state.date);
+      list.forEach((s) => {
+        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
+        const weeklyLate = countWeeklyClassLate(s.id, appState.date);
         const row = document.createElement("div");
         row.className = "student-row";
+        if (rec) {
+          if (rec.status === "정시입실") row.classList.add("status-present");
+          else if (rec.status === "지각") row.classList.add("status-late");
+          else row.classList.add("status-bad");
+        }
 
-        let badgeHtml = `<span class="badge">미체크</span>`;
+        let stateBadge = `<span class="badge badge-gray">미체크</span>`;
         if (rec) {
           if (rec.status === "정시입실") {
-            badgeHtml = `<span class="badge badge-ok">정시입실 (${rec.timeStr || ""})</span>`;
+            stateBadge = `<span class="badge badge-ok">정시입실 ${rec.timeStr ? `(${rec.timeStr})` : ""}</span>`;
           } else if (rec.status === "지각") {
-            const minTxt = rec.lateMin ? ` +${rec.lateMin}분` : "";
-            const inhTxt = rec.inherited ? ` · ${rec.fromPeriodLabel}~연동` : "";
-            badgeHtml = `<span class="badge badge-warn">지각 [${rec.category}]${minTxt}${inhTxt}</span>`;
+            const minPart = rec.lateMin ? ` +${rec.lateMin}분` : "";
+            const inhPart = rec.inherited ? ` · ${rec.fromLabel}~연동` : "";
+            stateBadge = `<span class="badge badge-warn">지각 [${rec.category}]${minPart}${inhPart}</span>`;
           } else {
-            const inhTxt = rec.inherited ? ` (${rec.fromPeriodLabel}~연동)` : "";
-            badgeHtml = `<span class="badge badge-bad">${rec.status} [${rec.category}]${inhTxt}</span>`;
+            const inhPart = rec.inherited ? ` (${rec.fromLabel}~연동)` : "";
+            stateBadge = `<span class="badge badge-bad">${rec.status} [${rec.category}]${inhPart}</span>`;
           }
         }
 
-        const warnHtml = weeklyLate >= Number(state.weeklyWarnThreshold || 5)
+        const warnBadge = weeklyLate >= Number(appState.weeklyWarnCount || 5)
           ? `<span class="badge badge-bad">🔥 주간 교시지각 ${weeklyLate}회</span>`
           : "";
 
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "student-info";
-        infoDiv.innerHTML = `<strong>${s.code} ${s.name}</strong> ${badgeHtml} ${warnHtml}`;
+        const left = document.createElement("div");
+        left.className = "student-left";
+        left.innerHTML = `<span class="student-name">${s.code} ${s.name}</span> ${stateBadge} ${warnBadge}`;
 
-        const actDiv = document.createElement("div");
-        actDiv.className = "actions-group";
+        const controls = document.createElement("div");
+        controls.className = "student-controls";
 
         const btnIn = document.createElement("button");
         btnIn.type = "button";
         btnIn.textContent = "입실";
-        btnIn.onclick = () => setStudentStatus(s.id, "정시입실", { category: "정상" });
+        btnIn.onclick = () => recordStudentStatus(s.id, "정시입실");
 
         const btnLate = document.createElement("button");
         btnLate.type = "button";
         btnLate.textContent = "지각";
-        btnLate.onclick = () => setStudentStatus(s.id, "지각", { category: "미인정" });
+        btnLate.onclick = () => recordStudentStatus(s.id, "지각", { category: "미인정" });
 
         const btnEarly = document.createElement("button");
         btnEarly.type = "button";
         btnEarly.textContent = "조퇴";
-        btnEarly.onclick = () => setStudentStatus(s.id, "조퇴", { category: rec?.category || "미인정" });
+        btnEarly.onclick = () => recordStudentStatus(s.id, "조퇴", { category: rec?.category || "미인정" });
 
         const btnResult = document.createElement("button");
         btnResult.type = "button";
         btnResult.textContent = "결과";
-        btnResult.onclick = () => setStudentStatus(s.id, "결과", { category: rec?.category || "미인정" });
+        btnResult.onclick = () => recordStudentStatus(s.id, "결과", { category: rec?.category || "미인정" });
 
         const btnAbsent = document.createElement("button");
         btnAbsent.type = "button";
         btnAbsent.textContent = "결석";
-        btnAbsent.onclick = () => setStudentStatus(s.id, "결석", { category: rec?.category || "미인정" });
+        btnAbsent.onclick = () => recordStudentStatus(s.id, "결석", { category: rec?.category || "미인정" });
 
-        const catSel = document.createElement("select");
-        catSel.style.width = "105px";
+        const selCat = document.createElement("select");
         ["미인정", "질병", "인정", "기타", "확인중"].forEach((c) => {
           const opt = document.createElement("option");
           opt.value = c;
           opt.textContent = c;
           if ((rec?.category || "미인정") === c) opt.selected = true;
-          catSel.appendChild(opt);
+          selCat.appendChild(opt);
         });
-        catSel.onchange = () => {
-          const cur = rec || { status: "지각", lateMin: 0, reason: "", timeStr: "" };
-          setStudentStatus(s.id, cur.status === "확인중" ? "지각" : cur.status, { category: catSel.value, reason: reasonInp.value });
+        selCat.onchange = () => {
+          const st = rec && rec.status !== "정시입실" ? rec.status : "지각";
+          recordStudentStatus(s.id, st, { category: selCat.value, reason: inpReason.value });
         };
 
-        const reasonInp = document.createElement("input");
-        reasonInp.type = "text";
-        reasonInp.className = "reason-input";
-        reasonInp.placeholder = "사유 입력...";
-        reasonInp.value = rec?.reason || "";
-        reasonInp.onchange = () => setStudentReason(s.id, reasonInp.value);
+        const inpReason = document.createElement("input");
+        inpReason.type = "text";
+        inpReason.className = "reason-box";
+        inpReason.placeholder = "사유 입력...";
+        inpReason.value = rec?.reason || "";
+        inpReason.onchange = () => updateStudentReason(s.id, inpReason.value);
 
-        actDiv.append(btnIn, btnLate, btnEarly, btnResult, btnAbsent, catSel, reasonInp);
-        row.append(infoDiv, actDiv);
-        listEl.appendChild(row);
+        controls.append(btnIn, btnLate, btnEarly, btnResult, btnAbsent, selCat, inpReason);
+        row.append(left, controls);
+        container.appendChild(row);
       });
-    }
-
-    function buildReportText(onlyUnexcused = false) {
-      const pObj = PERIODS.find((p) => p.id === state.periodId) || PERIODS[0];
-      const lines = [`[${state.date} ${pObj.label} ${onlyUnexcused ? "미인정 출결 명단" : "전체 출결현황"}]`];
-      let count = 0;
-
-      state.students.forEach((s) => {
-        const rec = getEffectiveRecord(state.date, state.periodId, s.id);
-        if (!rec || rec.status === "정시입실") return;
-        if (onlyUnexcused && rec.category !== "미인정") return;
-        count++;
-        const minTxt = rec.lateMin ? ` (+${rec.lateMin}분)` : "";
-        const reasonTxt = rec.reason ? ` - ${rec.reason}` : "";
-        lines.push(`${count}. ${s.code} ${s.name} : ${rec.status}[${rec.category}]${minTxt}${reasonTxt}`);
-      });
-
-      if (count === 0) lines.push("해당 항목 학생 없음");
-      return lines.join("\n");
-    }
-
-    async function copyReport(onlyUnexcused) {
-      const txt = buildReportText(onlyUnexcused);
-      const box = document.getElementById("reportPreview");
-      box.textContent = txt;
-      box.classList.remove("hidden");
-      try {
-        await navigator.clipboard.writeText(txt);
-        alert(onlyUnexcused ? "미인정 명단이 복사되었습니다." : "전체 출결현황이 복사되었습니다.");
-      } catch (_) {}
     }
 
     function renderStats() {
-      const tbody = document.getElementById("statsTbody");
+      const tbody = document.getElementById("statsBody");
       tbody.innerHTML = "";
-      state.students.forEach((s) => {
-        let homeroomLate = 0, early = 0, result = 0, absent = 0, classLateCount = 0, classLateMin = 0;
-        const details = [];
+      appState.students.forEach((s) => {
+        let hLate = 0, early = 0, result = 0, absent = 0, cLateCnt = 0, cLateMin = 0;
+        const notes = [];
 
-        Object.entries(state.records).forEach(([d, dayMap]) => {
-          PERIODS.forEach((p, idx) => {
-            const r = (dayMap[p.id] || {})[s.id];
-            if (!r) return;
-            // 직전 교시 결석/조퇴가 그대로 이어진 연동 건은 중복 집계 제외
+        Object.entries(appState.records).forEach(([dStr, dayObj]) => {
+          appState.periods.forEach((p, idx) => {
+            const r = (dayObj[p.id] || {})[s.id];
+            if (!r || r.status === "정시입실") return;
+
             if (idx > 0) {
-              const prev = (dayMap[PERIODS[idx - 1].id] || {})[s.id];
+              const prev = (dayObj[appState.periods[idx - 1].id] || {})[s.id];
               if (prev && (prev.status === "결석" || prev.status === "조퇴") && prev.status === r.status && prev.category === r.category) {
                 return;
               }
             }
+
             if (r.status === "지각") {
-              if (p.id === "homeroom") homeroomLate++;
+              if (p.id === "homeroom") hLate++;
               else {
-                classLateCount++;
-                classLateMin += Number(r.lateMin || 0);
+                cLateCnt++;
+                cLateMin += Number(r.lateMin || 0);
               }
             } else if (r.status === "조퇴") early++;
             else if (r.status === "결과") result++;
             else if (r.status === "결석") absent++;
 
-            if (r.status !== "정시입실") {
-              details.push(`${d.slice(5)} ${p.label} ${r.status}[${r.category}]${r.lateMin ? `(+${r.lateMin}분)` : ""}${r.reason ? `(${r.reason})` : ""}`);
-            }
+            notes.push(`${dStr.slice(5)} ${p.label} ${r.status}[${r.category}]${r.lateMin ? `(+${r.lateMin}분)` : ""}${r.reason ? `(${r.reason})` : ""}`);
           });
         });
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><strong>${s.code} ${s.name}</strong></td>
-          <td>${homeroomLate}</td>
+          <td>${hLate}</td>
           <td>${early}</td>
           <td>${result}</td>
           <td>${absent}</td>
-          <td>${classLateCount}회 / ${classLateMin}분</td>
-          <td>${details.join(", ") || "-"}</td>
+          <td>${cLateCnt}회 / ${cLateMin}분</td>
+          <td>${notes.join(", ") || "-"}</td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    function exportCsv() {
-      const rows = [["학번", "이름", "조회지각", "조퇴", "결과", "결석", "교시지각횟수", "교시지각분"]];
-      document.querySelectorAll("#statsTbody tr").forEach((tr) => {
-        const tds = Array.from(tr.querySelectorAll("td")).map((td) => `"${td.textContent.replace(/"/g, '""')}"`);
-        rows.push(tds.slice(0, 6).concat(tds[5].replace(/"/g, "").split("/").map((x) => `"${x.trim()}"`)));
-      });
-      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `출결통계_${state.date}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function loadFbConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(FB_KEY) || "null");
-        return { ...DEFAULT_FB_CONFIG, ...(saved || {}) };
-      } catch (_) {
-        return { ...DEFAULT_FB_CONFIG };
-      }
-    }
-
-    function populateFbInputs() {
-      const cfg = loadFbConfig();
-      const map = {
-        fbApiKey: cfg.apiKey,
-        fbAuthDomain: cfg.authDomain,
-        fbProjectId: cfg.projectId,
-        fbStorageBucket: cfg.storageBucket,
-        fbMessagingSenderId: cfg.messagingSenderId,
-        fbAppId: cfg.appId
-      };
-      Object.entries(map).forEach(([id, v]) => {
-        const el = document.getElementById(id);
-        if (el) el.value = v || "";
-      });
-    }
-
-    async function connectFirebase(cfg) {
-      const badge = document.getElementById("fbStatusBadge");
-      if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        badge.textContent = "로컬 모드";
-        badge.className = "badge";
-        return;
-      }
-      const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-      db = getFirestore(app);
-      badge.textContent = "실시간 동기화 연결됨";
-      badge.className = "badge badge-ok";
-
-      const room = (state.roomCode || "기본반").trim();
-      if (unsub) unsub();
-      unsub = onSnapshot(doc(db, "attendanceRooms", room), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (data && data.updatedBy !== CLIENT_ID && data.stateJson) {
-          try {
-            const remoteState = JSON.parse(data.stateJson);
-            state = { ...state, ...remoteState, date: state.date, periodId: state.periodId };
-            localStorage.setItem(STATE_KEY, JSON.stringify(state));
-            renderAll();
-          } catch (_) {}
-        }
-      });
-    }
-
     function renderSetup() {
-      document.getElementById("roomCodeInput").value = state.roomCode || "기본반";
-      document.getElementById("resultThresholdInput").value = state.resultThresholdMin ?? 15;
-      document.getElementById("weeklyWarnThresholdInput").value = state.weeklyWarnThreshold ?? 5;
-      document.getElementById("displayRoomCode").textContent = state.roomCode || "기본반";
-      document.getElementById("dateInput").value = state.date;
-      populateFbInputs();
+      document.getElementById("setupRoomInput").value = appState.roomCode || "기본방";
+      document.getElementById("setupLateToResultMin").value = appState.resultThresholdMin ?? 15;
+      document.getElementById("setupWeeklyWarnCount").value = appState.weeklyWarnCount ?? 5;
+      document.getElementById("setupPinInput").value = appState.pin || "";
+
+      const grid = document.getElementById("periodTimesGrid");
+      grid.innerHTML = "";
+      appState.periods.forEach((p, i) => {
+        const box = document.createElement("div");
+        box.className = "field-group";
+        box.style.marginBottom = "4px";
+        box.innerHTML = `<label>${p.label} 시작 시각</label>`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = p.start;
+        inp.onchange = () => {
+          appState.periods[i].start = inp.value.trim() || p.start;
+          saveAppState(true);
+          renderDaily();
+        };
+        box.appendChild(inp);
+        grid.appendChild(box);
+      });
+
+      const backupBox = document.getElementById("backupList");
+      backupBox.innerHTML = "";
+      if (!appState.backups.length) {
+        backupBox.innerHTML = `<span style="color:var(--sub); font-size:0.84rem;">저장된 백업 버전이 없습니다.</span>`;
+      } else {
+        appState.backups.forEach((b) => {
+          const item = document.createElement("div");
+          item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.84rem;";
+          item.innerHTML = `<span>[${b.time}] ${b.label} (학생 ${b.studentsCount}명)</span>`;
+          const btnRestore = document.createElement("button");
+          btnRestore.type = "button";
+          btnRestore.textContent = "복원";
+          btnRestore.onclick = () => {
+            appState.students = JSON.parse(JSON.stringify(b.data.students || []));
+            appState.records = JSON.parse(JSON.stringify(b.data.records || {}));
+            appState.periods = JSON.parse(JSON.stringify(b.data.periods || DEFAULT_PERIODS));
+            saveAppState(true);
+            renderAll();
+            showToast("백업 버전에서 복원되었습니다.");
+          };
+          item.appendChild(btnRestore);
+          backupBox.appendChild(item);
+        });
+      }
+
+      const cfg = loadFirebaseConfig();
+      document.getElementById("fbApiKey").value = cfg.apiKey || "";
+      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
+      document.getElementById("fbProjectId").value = cfg.projectId || "";
+      document.getElementById("fbStorageBucket").value = cfg.storageBucket || "";
+      document.getElementById("fbMessagingSenderId").value = cfg.messagingSenderId || "";
+      document.getElementById("fbAppId").value = cfg.appId || "";
     }
 
     function renderAll() {
-      renderPeriods();
-      renderStudents();
+      renderTopbar();
+      renderDaily();
       renderStats();
       renderSetup();
     }
 
-    // 탭 전환
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        ["daily", "stats", "setup"].forEach((t) => {
-          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-        });
+    async function handleCopyReport(onlyUnexcused) {
+      const pObj = appState.periods.find((p) => p.id === appState.periodId) || appState.periods[0];
+      const lines = [`[${appState.date} ${pObj.label} ${onlyUnexcused ? "미인정 출결 명단" : "전체 출결현황"}]`];
+      let n = 0;
+      appState.students.forEach((s) => {
+        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
+        if (!rec || rec.status === "정시입실") return;
+        if (onlyUnexcused && rec.category !== "미인정") return;
+        n++;
+        const minTxt = rec.lateMin ? ` (+${rec.lateMin}분)` : "";
+        const rTxt = rec.reason ? ` - ${rec.reason}` : "";
+        lines.push(`${n}. ${s.code} ${s.name} : ${rec.status}[${rec.category}]${minTxt}${rTxt}`);
       });
-    });
+      if (n === 0) lines.push("해당 학생 없음");
+      const text = lines.join("\n");
+      const pre = document.getElementById("copyPreview");
+      pre.textContent = text;
+      pre.classList.remove("hidden");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(onlyUnexcused ? "미인정 명단이 복사되었습니다." : "전체 출결현황이 복사되었습니다.");
+      } catch (_) {
+        showToast("미리보기 창에서 복사해 주세요.");
+      }
+    }
 
+    // 탭 전환
+    document.getElementById("tabDailyBtn").onclick = () => {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tabDailyBtn").classList.add("active");
+      document.getElementById("panelDaily").classList.remove("hidden");
+      document.getElementById("panelStats").classList.add("hidden");
+      document.getElementById("panelSetup").classList.add("hidden");
+    };
+    document.getElementById("tabStatsBtn").onclick = () => {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tabStatsBtn").classList.add("active");
+      document.getElementById("panelDaily").classList.add("hidden");
+      document.getElementById("panelStats").classList.remove("hidden");
+      document.getElementById("panelSetup").classList.add("hidden");
+      renderStats();
+    };
+    document.getElementById("tabSetupBtn").onclick = () => {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      document.getElementById("tabSetupBtn").classList.add("active");
+      document.getElementById("panelDaily").classList.add("hidden");
+      document.getElementById("panelStats").classList.add("hidden");
+      document.getElementById("panelSetup").classList.remove("hidden");
+      renderSetup();
+    };
+
+    // 방·권한 팝업
+    document.getElementById("openAccessBtn").onclick = () => {
+      document.getElementById("accessRoomInput").value = appState.roomCode || "기본방";
+      document.getElementById("accessRoleSelect").value = appState.role || "admin";
+      document.getElementById("accessPinInput").value = "";
+      document.getElementById("accessBox").classList.remove("hidden");
+    };
+    document.getElementById("closeAccessBtn").onclick = () => {
+      document.getElementById("accessBox").classList.add("hidden");
+    };
+    document.getElementById("saveAccessBtn").onclick = async () => {
+      const enteredPin = document.getElementById("accessPinInput").value.trim();
+      if (appState.pin && enteredPin !== appState.pin) {
+        alert("PIN 번호가 일치하지 않습니다.");
+        return;
+      }
+      appState.roomCode = (document.getElementById("accessRoomInput").value || "기본방").trim();
+      appState.role = document.getElementById("accessRoleSelect").value;
+      saveAppState(true);
+      await initFirebase(loadFirebaseConfig());
+      renderAll();
+      document.getElementById("accessBox").classList.add("hidden");
+      showToast(`'${appState.roomCode}' 방에 연결되었습니다.`);
+    };
+
+    // 테마·글씨·날짜
+    document.getElementById("themeToggleBtn").onclick = () => {
+      appState.dark = !appState.dark;
+      saveAppState(false);
+      renderTopbar();
+    };
+    document.getElementById("fontSizeToggleBtn").onclick = () => {
+      appState.largeText = !appState.largeText;
+      saveAppState(false);
+      renderTopbar();
+    };
     document.getElementById("applyDateBtn").onclick = () => {
       const val = document.getElementById("dateInput").value.trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-        state.date = val;
-        saveState(false);
-        renderAll();
+        appState.date = val;
+        saveAppState(false);
+        renderDaily();
       } else {
-        alert("날짜는 2026-11-30 형식으로 입력해 주세요.");
+        alert("날짜 형식을 2026-11-30 형태로 입력해 주세요.");
       }
     };
 
-    document.getElementById("allPresentBtn").onclick = () => {
-      state.students.forEach((s) => {
-        const cur = getEffectiveRecord(state.date, state.periodId, s.id);
-        if (!cur) setStudentStatus(s.id, "정시입실", { category: "정상" });
+    // 일일 조작
+    document.getElementById("searchInput").oninput = renderDaily;
+    document.getElementById("onlyUncheckedChk").onchange = renderDaily;
+    document.getElementById("markAllOnTimeBtn").onclick = () => {
+      appState.students.forEach((s) => {
+        if (!getEffectiveStudentRecord(appState.date, appState.periodId, s.id)) {
+          recordStudentStatus(s.id, "정시입실");
+        }
       });
+      showToast("미체크 인원을 정시입실로 처리했습니다.");
     };
+    document.getElementById("copyAllStatusBtn").onclick = () => handleCopyReport(false);
+    document.getElementById("copyUnexcusedBtn").onclick = () => handleCopyReport(true);
 
-    document.getElementById("clearPeriodBtn").onclick = () => {
-      if (!confirm("현재 교시의 출결 기록을 초기화할까요?")) return;
-      if (state.records[state.date]) {
-        delete state.records[state.date][state.periodId];
-      }
-      saveState(true);
+    document.getElementById("resetPeriodBtn").onclick = () => {
+      if (!confirm("현재 교시 출결 기록을 초기화할까요? (백업이 자동 저장됩니다)")) return;
+      pushBackup("교시 초기화");
+      if (appState.records[appState.date]) delete appState.records[appState.date][appState.periodId];
+      saveAppState(true);
       renderAll();
+      showToast("초기화 완료 (백업 저장됨)");
     };
 
-    document.getElementById("copyAllBtn").onclick = () => copyReport(false);
-    document.getElementById("copyUnexcusedBtn").onclick = () => copyReport(true);
-    document.getElementById("exportCsvBtn").onclick = exportCsv;
-    document.getElementById("searchStudentInput").oninput = renderStudents;
-
-    document.getElementById("quickLateApplyBtn").onclick = () => {
-      const raw = (document.getElementById("quickLateInput").value || "").trim();
+    document.getElementById("quickTimeApplyBtn").onclick = () => {
+      const raw = (document.getElementById("quickTimeInput").value || "").trim();
       if (!raw) return;
       const parts = raw.split(/\s+/);
-      const target = state.students.find((s) => s.name.includes(parts[0]) || String(s.code) === parts[0]);
+      const target = appState.students.find((s) => s.name.includes(parts[0]) || String(s.code) === parts[0]);
       if (!target) {
         alert("일치하는 학생을 찾지 못했습니다.");
         return;
@@ -871,37 +1062,57 @@
       const token = parts[1] || "";
       if (/^[+]?\d{1,3}$/.test(token)) {
         const mins = parseInt(token.replace("+", ""), 10);
-        setStudentStatus(target.id, "지각", { category: "미인정", lateMin: mins });
+        recordStudentStatus(target.id, "지각", { category: "미인정", lateMin: mins });
+      } else if (/^\d{4}$/.test(token)) {
+        const formatted = `${token.slice(0, 2)}:${token.slice(2, 4)}`;
+        recordStudentStatus(target.id, "정시입실", { timeStr: formatted });
       } else {
-        setStudentStatus(target.id, "정시입실", { category: "정상", timeStr: token || undefined });
+        recordStudentStatus(target.id, "정시입실");
       }
-      document.getElementById("quickLateInput").value = "";
+      document.getElementById("quickTimeInput").value = "";
     };
 
+    // 기초 작업 저장
     document.getElementById("saveRosterBtn").onclick = () => {
-      const text = document.getElementById("rosterTextarea").value;
-      const parsed = parseRoster(text);
+      const parsed = parseRosterLines(document.getElementById("rosterInput").value);
       if (!parsed.length) {
         alert("명렬표 내용을 입력해 주세요.");
         return;
       }
-      state.students = parsed;
-      saveState(true);
+      const prevIds = new Set(appState.students.map((s) => s.id));
+      const added = parsed.filter((s) => !prevIds.has(s.id)).length;
+      const modified = Math.max(0, parsed.length - added);
+      pushBackup("명렬표 업데이트");
+      appState.students = parsed;
+      saveAppState(true);
       renderAll();
-      document.getElementById("setupSaveMsg").textContent = `✅ ${parsed.length}명 명렬표 저장 완료`;
+      const badge = document.getElementById("rosterResultBadge");
+      badge.textContent = `✅ 명렬표 반영 완료: 신규 ${added}명 · 수정 ${modified}명 (총 ${parsed.length}명)`;
+      badge.classList.remove("hidden");
     };
 
-    document.getElementById("saveGeneralBtn").onclick = () => {
-      state.roomCode = (document.getElementById("roomCodeInput").value || "기본반").trim();
-      state.resultThresholdMin = Math.max(1, parseInt(document.getElementById("resultThresholdInput").value, 10) || 15);
-      state.weeklyWarnThreshold = Math.max(1, parseInt(document.getElementById("weeklyWarnThresholdInput").value, 10) || 5);
-      saveState(true);
-      connectFirebase(loadFbConfig());
+    document.getElementById("saveSetupBtn").onclick = async () => {
+      appState.roomCode = (document.getElementById("setupRoomInput").value || "기본방").trim();
+      appState.resultThresholdMin = Math.max(1, parseInt(document.getElementById("setupLateToResultMin").value, 10) || 15);
+      appState.weeklyWarnCount = Math.max(1, parseInt(document.getElementById("setupWeeklyWarnCount").value, 10) || 5);
+      appState.pin = document.getElementById("setupPinInput").value.trim();
+      saveAppState(true);
+      await initFirebase(loadFirebaseConfig());
       renderAll();
-      document.getElementById("setupSaveMsg").textContent = "✅ 방 코드 및 기준 설정 저장 완료";
+      showToast("설정이 저장되었습니다.");
     };
 
-    document.getElementById("saveFirebaseBtn").onclick = async () => {
+    document.getElementById("resetAllDataBtn").onclick = () => {
+      if (!confirm("모든 명렬표와 출결 기록을 초기화할까요? (백업이 자동 저장됩니다)")) return;
+      pushBackup("전체 데이터 초기화");
+      appState.students = [];
+      appState.records = {};
+      saveAppState(true);
+      renderAll();
+      showToast("전체 데이터가 초기화되었습니다.");
+    };
+
+    document.getElementById("saveFbConfigBtn").onclick = async () => {
       const cfg = {
         apiKey: document.getElementById("fbApiKey").value.trim(),
         authDomain: document.getElementById("fbAuthDomain").value.trim(),
@@ -910,34 +1121,66 @@
         messagingSenderId: document.getElementById("fbMessagingSenderId").value.trim(),
         appId: document.getElementById("fbAppId").value.trim()
       };
-      localStorage.setItem(FB_KEY, JSON.stringify(cfg));
-      await connectFirebase(cfg);
-      saveState(true);
-      document.getElementById("fbResultMsg").textContent = "✅ Firebase 설정 저장 및 연결 완료!";
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(cfg));
+      const ok = await initFirebase(cfg);
+      saveAppState(true);
+      const msgEl = document.getElementById("fbActionMsg");
+      msgEl.textContent = ok ? "✅ Firebase 설정 저장 및 실시간 연결 완료!" : "⚠️ apiKey와 projectId를 확인해 주세요.";
+      msgEl.style.color = ok ? "#059669" : "#dc2626";
     };
 
-    document.getElementById("testFirebaseBtn").onclick = async () => {
-      const msgEl = document.getElementById("fbResultMsg");
+    document.getElementById("testFbConfigBtn").onclick = async () => {
+      const msgEl = document.getElementById("fbActionMsg");
       try {
-        await connectFirebase(loadFbConfig());
-        saveState(true);
-        const room = (state.roomCode || "기본반").trim();
-        const snap = await getDoc(doc(db, "attendanceRooms", room));
-        msgEl.textContent = snap.exists() ? `✅ Firestore 연동 정상 (${room} 방)` : "⚠️ 연결 확인 필요";
-      } catch (err) {
-        msgEl.textContent = "❌ 연결 실패: " + err.message;
+        await initFirebase(loadFirebaseConfig());
+        saveAppState(true);
+        const room = (appState.roomCode || "기본방").trim();
+        const snap = await getDoc(doc(firestoreDb, "attendanceRooms", room));
+        msgEl.textContent = snap.exists() ? `✅ Firestore 연동 정상 (${room} 방)` : "⚠️ 문서 확인 필요";
+        msgEl.style.color = "#059669";
+      } catch (e) {
+        msgEl.textContent = "❌ 연동 실패: " + e.message;
+        msgEl.style.color = "#dc2626";
       }
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const header = ["학생", "조회지각", "조퇴", "결과", "결석", "교시지각(누적/분)", "상세내역"];
+      const rows = [header];
+      document.querySelectorAll("#statsBody tr").forEach((tr) => {
+        const cols = Array.from(tr.querySelectorAll("td")).map((td) => `"${td.textContent.replace(/"/g, '""')}"`);
+        rows.push(cols);
+      });
+      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `출결통계_${appState.date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     };
 
     setInterval(() => {
       const now = new Date();
-      document.getElementById("liveClock").textContent =
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const clockEl = document.getElementById("clockBadge");
+      clockEl.textContent = `${hh}:${mm}:${ss}`;
+
+      const curPeriod = appState.periods.find((p) => p.id === appState.periodId);
+      if (curPeriod && curPeriod.isClass) {
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        clockEl.classList.toggle("late-alert", nowMin > timeToMinutes(curPeriod.start));
+      } else {
+        clockEl.classList.remove("late-alert");
+      }
     }, 1000);
 
-    loadState();
+    loadAppState();
     renderAll();
-    connectFirebase(loadFbConfig());
+    initFirebase(loadFirebaseConfig());
   </script>
 </body>
 </html>
