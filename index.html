@@ -3,378 +3,1412 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>학급 실시간 지각·출결 체크 앱</title>
+  <title>교사용 학급 지각·출결 체크 앱</title>
   <style>
     :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --text: #111827;
-      --sub: #6b7280;
-      --border: #e5e7eb;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --bad-bg: #fee2e2;
-      --bad-text: #991b1b;
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --absent: #6b7280;
+      --absent-bg: #f3f4f6;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --row-present-bg: rgba(22, 163, 74, 0.08);
+      --row-present-border: rgba(22, 163, 74, 0.35);
+      --row-late-bg: rgba(220, 38, 38, 0.08);
+      --row-late-border: rgba(220, 38, 38, 0.35);
+      --row-early-bg: rgba(217, 119, 6, 0.08);
+      --row-early-border: rgba(217, 119, 6, 0.35);
+      --row-skip-bg: rgba(124, 58, 237, 0.08);
+      --row-skip-border: rgba(124, 58, 237, 0.35);
+      --row-absent-bg: rgba(107, 114, 128, 0.09);
+      --row-absent-border: rgba(107, 114, 128, 0.3);
     }
-    body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --sub: #94a3b8;
-      --border: #334155;
-      --accent: #3b82f6;
-      --accent-soft: #1e3a8a;
-      --ok-bg: #14532d;
-      --ok-text: #bbf7d0;
-      --warn-bg: #78350f;
-      --warn-text: #fde68a;
-      --bad-bg: #7f1d1d;
-      --bad-text: #fecaca;
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #0f172a;
+        --bg-card: #1e293b;
+        --bg-subtle: #283548;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.18);
+        --danger: #f87171;
+        --danger-bg: rgba(248, 113, 113, 0.18);
+        --warning: #fbbf24;
+        --warning-bg: rgba(251, 191, 36, 0.18);
+        --absent: #9ca3af;
+        --absent-bg: rgba(156, 163, 175, 0.18);
+        --row-present-bg: rgba(34, 197, 94, 0.11);
+        --row-present-border: rgba(34, 197, 94, 0.35);
+        --row-late-bg: rgba(248, 113, 113, 0.11);
+        --row-late-border: rgba(248, 113, 113, 0.35);
+        --row-early-bg: rgba(251, 191, 36, 0.11);
+        --row-early-border: rgba(251, 191, 36, 0.35);
+        --row-skip-bg: rgba(167, 139, 250, 0.12);
+        --row-skip-border: rgba(167, 139, 250, 0.35);
+        --row-absent-bg: rgba(148, 163, 184, 0.1);
+        --row-absent-border: rgba(148, 163, 184, 0.28);
+      }
     }
-    body.large-text { font-size: 17px; }
-    * { box-sizing: border-box; }
-    body {
+
+    :root[data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #283548;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.18);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.18);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.18);
+      --absent: #9ca3af;
+      --absent-bg: rgba(156, 163, 175, 0.18);
+      --row-present-bg: rgba(34, 197, 94, 0.11);
+      --row-present-border: rgba(34, 197, 94, 0.35);
+      --row-late-bg: rgba(248, 113, 113, 0.11);
+      --row-late-border: rgba(248, 113, 113, 0.35);
+      --row-early-bg: rgba(251, 191, 36, 0.11);
+      --row-early-border: rgba(251, 191, 36, 0.35);
+      --row-skip-bg: rgba(167, 139, 250, 0.12);
+      --row-skip-border: rgba(167, 139, 250, 0.35);
+      --row-absent-bg: rgba(148, 163, 184, 0.1);
+      --row-absent-border: rgba(148, 163, 184, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      transition: background 0.2s, color 0.2s;
+      padding: 0;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 14px; }
-    .topbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* 상단 헤더 & 시계 */
+    .header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      align-items: center;
+      gap: 12px;
     }
-    .topbar-title { display: flex; flex-direction: column; gap: 3px; }
-    .topbar-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
-    .topbar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--sub); }
-    .clock-pill {
-      padding: 3px 9px;
+
+    .header-title h1 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+    }
+
+    .live-clock-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 14px;
+    }
+
+    .live-date-group {
+      text-align: left;
+      border-right: 1px solid var(--border-color);
+      padding-right: 14px;
+    }
+
+    .live-date {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .threshold-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .live-clock {
+      font-size: 30px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      transition: color 0.2s ease;
+    }
+
+    .live-clock.is-late-now {
+      color: var(--danger);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .utility-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-active-toggle {
+      background: var(--primary) !important;
+      border-color: var(--primary) !important;
+      color: #ffffff !important;
+    }
+
+    .date-input-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .date-input-group input[type="text"] {
+      border: none;
+      border-radius: 0;
+      padding: 8px 10px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .clock-pill.late-alert { background: var(--bad-bg); color: var(--bad-text); }
-    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    button, input, select, textarea {
-      font-family: inherit;
-      color: var(--text);
+
+    .date-input-group input[type="text"]:focus {
+      outline: none;
     }
-    button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
+
+    .date-input-group:focus-within {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
     }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
-    button.active-period { background: var(--accent); color: #fff; border-color: var(--accent); }
-    input, select, textarea {
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 0.86rem;
-    }
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .nav-tab { padding: 8px 14px; border-radius: 10px; font-weight: 700; }
-    .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .hidden { display: none !important; }
-    .period-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .control-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .student-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 6px;
-      background: var(--card);
-    }
-    .student-row.status-present { background: rgba(22, 163, 74, 0.06); }
-    .student-row.status-late { background: rgba(217, 119, 6, 0.08); }
-    .student-row.status-bad { background: rgba(220, 38, 38, 0.08); }
-    .student-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 210px; flex: 1; }
-    .student-name { font-weight: 700; }
-    .badge {
+
+    .date-picker-trigger {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-left: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      font-size: 15px;
+      user-select: none;
     }
-    .badge-gray { background: rgba(107, 114, 128, 0.16); color: var(--sub); }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
-    .student-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-    .reason-box { width: 155px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .field-group label { font-size: 0.84rem; font-weight: 700; color: var(--sub); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { background: rgba(148, 163, 184, 0.12); font-weight: 700; }
+
+    .date-picker-trigger:hover {
+      background: var(--border-color);
+    }
+
+    .date-picker-trigger input[type="date"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .quick-manual-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    .quick-manual-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* 교시 선택 바 (조회 ~ 교시별 ~ 종례) */
+    .period-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    .period-bar-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .period-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .period-chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-chip-time {
+      font-size: 11px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .period-chip-badge {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .period-chip-btn.active .period-chip-badge {
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .schedule-item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+    }
+
+    .schedule-item-label {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .schedule-item-time {
+      width: 92px !important;
+      padding: 6px 8px !important;
+      font-size: 13px !important;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 탭 네비게이션 */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 카드 & 폼 요소 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="time"],
+    select,
+    textarea {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: transparent;
+    }
+
+    select:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 버튼 스타일 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(0.94);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(0.94);
+    }
+
+    .btn-outline-danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-outline-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .unmarked-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .unmarked-toggle-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* 일일 통계 요약 그리드 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    /* 학생 명렬표 행 & 상태 배지 (1인 1줄 슬림 레이아웃) */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      overflow-x: auto;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .student-row.row-present {
+      background: var(--row-present-bg);
+      border-color: var(--row-present-border);
+    }
+
+    .student-row.row-late {
+      background: var(--row-late-bg);
+      border-color: var(--row-late-border);
+    }
+
+    .student-row.row-early {
+      background: var(--row-early-bg);
+      border-color: var(--row-early-border);
+    }
+
+    .student-row.row-skip {
+      background: var(--row-skip-bg);
+      border-color: var(--row-skip-border);
+    }
+
+    .student-row.row-absent {
+      background: var(--row-absent-bg);
+      border-color: var(--row-absent-border);
+    }
+
+    .student-info {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .student-no {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .student-name {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .status-unmarked {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .status-present {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-late {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .status-early {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .status-skip {
+      background: rgba(124, 58, 237, 0.14);
+      color: #7c3aed;
+    }
+
+    .status-absent {
+      background: var(--absent-bg);
+      color: var(--absent);
+    }
+
+    .status-inherited-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+
+    .prev-history-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .habitual-late-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .delay-min-tag {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+
+    .status-time-big {
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .action-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .row-compact-btn {
+      padding: 5px 9px !important;
+      font-size: 12px !important;
+      border-radius: 7px !important;
+    }
+
+    .btn-warning-active {
+      background: var(--warning) !important;
+      border-color: var(--warning) !important;
+      color: #ffffff !important;
+    }
+
+    .btn-skip-active {
+      background: #7c3aed !important;
+      border-color: #7c3aed !important;
+      color: #ffffff !important;
+    }
+
+    .inline-time-input {
+      width: 74px !important;
+      padding: 5px 6px !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inline-absent-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .inline-absent-box select,
+    .inline-reason-input {
+      padding: 5px 8px !important;
+      font-size: 12px !important;
+    }
+
+    .inline-reason-input {
+      width: 135px !important;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 10px;
+      }
+      .card {
+        padding: 12px 12px;
+        margin-bottom: 10px;
+      }
+      .header-card {
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+      .student-row {
+        padding: 5px 8px;
+        gap: 5px;
+      }
+      .student-name {
+        font-size: 13px;
+      }
+      .row-compact-btn {
+        padding: 4px 7px !important;
+        font-size: 11px !important;
+      }
+      .inline-time-input {
+        width: 66px !important;
+        padding: 4px 5px !important;
+        font-size: 11px !important;
+      }
+      .inline-reason-input {
+        width: 115px !important;
+        padding: 4px 6px !important;
+        font-size: 11px !important;
+      }
+    }
+
+    /* 큰 글씨 모드 (교실 모니터·태블릿용) */
+    body.large-text-mode .header-title h1 {
+      font-size: 24px;
+    }
+
+    body.large-text-mode .live-date {
+      font-size: 15px;
+    }
+
+    body.large-text-mode .threshold-info {
+      font-size: 14px;
+    }
+
+    body.large-text-mode .live-clock {
+      font-size: 36px;
+    }
+
+    body.large-text-mode .tab-btn {
+      font-size: 16px;
+      padding: 13px 14px;
+    }
+
+    body.large-text-mode .stat-label {
+      font-size: 13px;
+    }
+
+    body.large-text-mode .stat-value {
+      font-size: 22px;
+    }
+
+    body.large-text-mode .student-no {
+      font-size: 15px;
+      padding: 5px 10px;
+    }
+
+    body.large-text-mode .student-name {
+      font-size: 19px;
+    }
+
+    body.large-text-mode .status-pill {
+      font-size: 15px;
+      padding: 6px 13px;
+    }
+
+    body.large-text-mode .status-time-big {
+      font-size: 18px;
+    }
+
+    body.large-text-mode .btn-sm {
+      padding: 10px 15px;
+      font-size: 15px;
+    }
+
+    body.large-text-mode .inline-time-input {
+      width: 110px !important;
+      padding: 10px 10px !important;
+      font-size: 15px !important;
+    }
+
+    body.large-text-mode .inline-absent-box select,
+    body.large-text-mode .inline-reason-input {
+      padding: 10px 10px !important;
+      font-size: 15px !important;
+    }
+
+    body.large-text-mode .inline-reason-input {
+      width: 170px !important;
+    }
+
+    body.large-text-mode input[type="text"],
+    body.large-text-mode select,
+    body.large-text-mode table {
+      font-size: 15px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+    }
+
+    /* 누적 통계 테이블 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* 입장 오버레이 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+
+    /* 토스트 메시지 */
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
-      padding: 9px 16px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      z-index: 9999;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 2000;
+      box-shadow: var(--shadow-md);
     }
-    pre.copy-preview {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(148, 163, 184, 0.08);
-      white-space: pre-wrap;
-      font-size: 0.84rem;
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo-btn {
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast-undo-btn:hover {
+      background: #2563eb;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="topbar-title">
-        <h1>📋 학급 실시간 지각·출결 체크</h1>
-        <div class="topbar-meta">
-          <span>방 코드: <strong id="roomBadge">기본방</strong></span>
-          <span>권한: <strong id="roleBadge">관리자</strong></span>
-          <span id="clockBadge" class="clock-pill">00:00:00</span>
-          <span id="syncStatusBadge" class="badge badge-gray">로컬 저장 중</span>
-        </div>
+
+  <!-- 첫 화면: 관리자·제작 모드 vs 참여자(학급 담당자) 모드 입장 오버레이 -->
+  <div id="entryOverlay" class="overlay show" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 style="font-size: 19px; font-weight: 800; margin-bottom: 4px;">🏫 학급 출결·지각 체크 입장</h2>
+      <p style="font-size: 13px; color: var(--text-muted);">
+        접속하실 역할을 선택한 뒤 공유 방 코드와 PIN을 입력해 주세요.
+      </p>
+
+      <div class="mode-switch-grid">
+        <button type="button" id="selectAdminModeBtn" class="btn btn-primary">🛠️ 관리자·제작 모드</button>
+        <button type="button" id="selectTeacherModeBtn" class="btn">👩‍🏫 교사(담임·교과) 모드</button>
       </div>
-      <div class="toolbar-actions">
-        <input id="dateInput" type="text" placeholder="2026-11-30" style="width:120px;" />
-        <button id="applyDateBtn" type="button">날짜 이동</button>
-        <button id="themeToggleBtn" type="button">🌙 다크</button>
-        <button id="fontSizeToggleBtn" type="button">🔍 큰글씨</button>
-        <button id="openAccessBtn" type="button">🔐 방·권한</button>
+
+      <div class="form-group">
+        <label for="entryRoomInput">공유 방 코드 (한글·영문·숫자)</label>
+        <input type="text" id="entryRoomInput" placeholder="예: 우리학교3학년" value="우리학교3학년" />
+      </div>
+
+      <!-- 관리자 모드 PIN 입력 -->
+      <div id="adminPinBox" class="form-group">
+        <label for="adminPinInput">관리자 비밀번호 (미설정 시 비워두고 입장)</label>
+        <input type="password" id="adminPinInput" placeholder="관리자 PIN 입력" />
+      </div>
+
+      <!-- 참여자(학급 담당자·교과 교사) 모드 전용 PIN 입력 -->
+      <div id="teacherPinBox" class="form-group" style="display: none;">
+        <label for="teacherPinInput">교사 전용 PIN 번호 (담임반 PIN 또는 교과 전체 PIN)</label>
+        <input type="password" id="teacherPinInput" placeholder="교사 전용 PIN 입력" />
+        <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+          - 담임 PIN은 해당 반이 고정되며, 교과 교사 PIN은 전 학년·반을 이동하며 교시별 지각을 입력할 수 있습니다.
+        </p>
+      </div>
+
+      <div id="entryErrorMsg" class="error-text"></div>
+      <button type="button" id="enterAppBtn" class="btn btn-primary" style="width: 100%; padding: 11px;">
+        입장하기
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 앱 컨테이너 -->
+  <div class="container">
+    <header class="header-card">
+      <div class="header-title">
+        <h1>📋 학급 지각·출결 체크</h1>
+        <span id="roleStatusBadge" class="role-badge">🛠️ 관리자·제작 모드</span>
+        <span id="firebaseLiveBadge" class="role-badge" style="margin-left: 4px;">🔥 Firebase 대기중</span>
+      </div>
+      <div class="header-actions">
+        <div class="live-clock-box">
+          <div class="live-date-group">
+            <div id="liveDateDisplay" class="live-date">0000년 00월 00일 (요일)</div>
+            <div id="thresholdDisplay" class="threshold-info">지각 기준: 08:30:00 이후</div>
+          </div>
+          <div id="liveClock" class="live-clock">00:00:00</div>
+        </div>
+        <div class="utility-btns">
+          <button type="button" id="toggleThemeBtn" class="btn btn-sm" title="라이트/다크 테마 전환">🌙 다크</button>
+          <button type="button" id="toggleFontSizeBtn" class="btn btn-sm" title="교실 화면용 큰 글씨 전환">🔍 글씨 크게</button>
+          <button type="button" id="switchRoleBtn" class="btn btn-sm">🔒 모드·방 전환</button>
+        </div>
       </div>
     </header>
 
-    <div id="accessBox" class="panel hidden">
-      <h3 style="margin-top:0;">🔐 방 코드 및 입장 권한 설정</h3>
-      <div class="grid-2">
-        <div class="field-group">
-          <label>방 코드 (함께 쓸 기기는 동일하게 입력)</label>
-          <input id="accessRoomInput" type="text" placeholder="예: 3-1반 또는 한들3-1" />
-        </div>
-        <div class="field-group">
-          <label>입장 역할</label>
-          <select id="accessRoleSelect">
-            <option value="admin">관리자·담임 (전체 설정 및 출결)</option>
-            <option value="teacher">교과·담임 교사 (출결 입력 및 조회)</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label>접속 PIN (선택 · 설정 시 일치해야 진입)</label>
-          <input id="accessPinInput" type="password" placeholder="PIN 번호" />
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="saveAccessBtn" class="primary" type="button">방·권한 적용</button>
-        <button id="closeAccessBtn" type="button">닫기</button>
-      </div>
-    </div>
-
-    <nav class="nav-tabs">
-      <button id="tabDailyBtn" class="nav-tab active" type="button">✅ 일일 출결 체크</button>
-      <button id="tabStatsBtn" class="nav-tab" type="button">📊 누적 기록 모아보기</button>
-      <button id="tabSetupBtn" class="nav-tab" type="button">⚙️ 기초 작업</button>
+    <!-- 탭 버튼 -->
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="daily">✅ 일일 지각 체크</button>
+      <button type="button" class="tab-btn" data-tab="summary">📊 누적 기록 모아보기</button>
+      <button type="button" id="setupTabBtn" class="tab-btn" data-tab="setup">⚙️ 기초 작업 (명렬표·PIN)</button>
     </nav>
 
-    <!-- 일일 출결 체크 -->
-    <section id="panelDaily" class="panel">
-      <div id="periodBar" class="period-bar"></div>
+    <!-- 1. 일일 지각 체크 탭 -->
+    <section id="tab-daily" class="tab-panel active">
+      <div class="card">
+        <!-- 조종례 및 1~7교시 선택 바 -->
+        <div class="period-selector-bar">
+          <span class="period-bar-title">🕒 체크 교시:</span>
+          <div id="periodSelectorList" style="display:flex; flex-wrap:wrap; gap:6px; flex:1;"></div>
+          <button type="button" id="autoCurrentPeriodBtn" class="btn btn-sm" title="현재 시각에 해당하는 교시로 자동 이동">현재 교시 맞춤</button>
+        </div>
 
-      <div class="control-bar">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-          <input id="searchInput" type="text" placeholder="이름·번호 검색..." style="width:150px;" />
-          <input id="quickTimeInput" type="text" placeholder="빠른 입실/지연분 (+4, 0852)" style="width:185px;" />
-          <button id="quickTimeApplyBtn" type="button">시각·분 반영</button>
-          <label style="display:inline-flex; align-items:center; gap:4px; font-size:0.84rem; margin-left:4px;">
-            <input id="onlyUncheckedChk" type="checkbox" /> 미체크만 보기
+        <div class="filter-bar">
+          <div class="date-input-group">
+            <input type="text" id="dailyDateInput" placeholder="YYYY-MM-DD" maxlength="10" style="width: 118px;" aria-label="체크 날짜 직접 입력" />
+            <label class="date-picker-trigger" title="달력에서 날짜 선택">
+              📅
+              <input type="date" id="dailyDatePickerHelper" aria-label="체크 날짜 달력 선택" />
+            </label>
+          </div>
+          <select id="gradeFilterSelect" aria-label="학년 선택"></select>
+          <select id="classFilterSelect" aria-label="반 선택"></select>
+          <input type="text" id="searchStudentInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 140px;" />
+          <label class="unmarked-toggle-label" title="아직 체크하지 않은 학생만 표시">
+            <input type="checkbox" id="unmarkedOnlyCheckbox" />
+            <span>미체크만 보기</span>
           </label>
+          <button type="button" id="markAllPresentBtn" class="btn btn-success btn-sm">미체크 전원 정시입실</button>
+          <button type="button" id="copyDailyReportBtn" class="btn btn-primary btn-sm">📋 전체 출결현황 복사</button>
+          <button type="button" id="copyUnexcusedReportBtn" class="btn btn-danger btn-sm">🚨 미인정 명단만 복사</button>
+          <button type="button" id="resetTodayRecordsBtn" class="btn btn-outline-danger btn-sm">오늘 기록 초기화</button>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-          <button id="markAllOnTimeBtn" class="primary" type="button">미체크 전원 정시입실</button>
-          <button id="copyAllStatusBtn" type="button">📋 전체 출결현황 복사</button>
-          <button id="copyUnexcusedBtn" type="button">🚨 미인정 명단만 복사</button>
-          <button id="resetPeriodBtn" class="danger" type="button">현재 교시 초기화</button>
-        </div>
-      </div>
 
-      <div id="studentRows"></div>
-      <pre id="copyPreview" class="copy-preview hidden"></pre>
+        <!-- 빠른 수기 입실 입력 바 (학번 또는 이름 + 입실 시각/지연 분) -->
+        <div class="quick-manual-bar">
+          <span class="quick-manual-label">⚡ 빠른 수기 입실:</span>
+          <input type="text" id="quickStudentInput" list="quickStudentDatalist" placeholder="학번(30101) 또는 이름 입력" style="width: 245px; max-width: 100%;" autocomplete="off" />
+          <datalist id="quickStudentDatalist"></datalist>
+          <input type="text" id="quickTimeInput" placeholder="입실 시각(085400) 또는 +4 (늦은 분)" maxlength="8" style="width: 295px; max-width: 100%; font-variant-numeric: tabular-nums;" />
+          <button type="button" id="quickCheckInSubmitBtn" class="btn btn-primary btn-sm">입실 기록</button>
+        </div>
+
+        <!-- 일일 통계 요약 -->
+        <div id="dailyStatsGrid" class="summary-grid"></div>
+
+        <!-- 일일 지각·결석 텍스트 복사 미리보기 박스 -->
+        <div id="dailyReportCopyBox" class="quick-manual-bar" style="display: none; flex-direction: column; align-items: stretch; gap: 8px;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+            <span id="dailyReportBoxTitle" class="quick-manual-label">📋 전체 출결현황 텍스트 (바로 붙여넣기용)</span>
+            <div class="action-group">
+              <select id="dailyReportTypeSelect" style="padding: 5px 10px; font-size: 12px; font-weight: 700;">
+                <option value="all_status">📋 전체 출결현황 (모든 사유)</option>
+                <option value="unexcused_only">🚨 미인정 명단만 (미인정·미인정결)</option>
+              </select>
+              <select id="dailyReportScopeSelect" style="padding: 5px 10px; font-size: 12px; font-weight: 700;">
+                <option value="current">현재 선택 교시만</option>
+                <option value="all">오늘 전체 교시 통합</option>
+              </select>
+              <button type="button" id="copyReportTextareaBtn" class="btn btn-primary btn-sm" style="padding: 5px 11px; font-size: 12px;">다시 복사</button>
+              <button type="button" id="closeReportBoxBtn" class="btn btn-sm" style="padding: 5px 9px; font-size: 12px;">닫기</button>
+            </div>
+          </div>
+          <textarea id="dailyReportTextarea" rows="5" readonly style="width: 100%; font-size: 13px; line-height: 1.55; resize: vertical;"></textarea>
+        </div>
+
+        <!-- 학생 명렬표 체크 리스트 -->
+        <div id="dailyStudentList" class="student-list"></div>
+      </div>
     </section>
 
-    <!-- 누적 기록 모아보기 -->
-    <section id="panelStats" class="panel hidden">
-      <div class="control-bar">
-        <h3 style="margin:0;">📊 누적 출결 및 주간 교시지각 집계</h3>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button id="exportCsvBtn" type="button">📥 CSV 내보내기</button>
+    <!-- 2. 누적 기록 모아보기 탭 -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 기간별 지각·결석 누적 통계 (교시별·전체 통합)</span>
+          <button type="button" id="exportCsvBtn" class="btn btn-primary btn-sm">📥 엑셀(CSV) 내보내기</button>
         </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>학생</th>
-              <th>조회지각</th>
-              <th>조퇴</th>
-              <th>결과</th>
-              <th>결석</th>
-              <th>교시지각 (누적/분)</th>
-              <th>상세 내역</th>
-            </tr>
-          </thead>
-          <tbody id="statsBody"></tbody>
-        </table>
+        <div class="filter-bar">
+          <div class="date-input-group">
+            <input type="text" id="summaryStartDate" placeholder="YYYY-MM-DD" maxlength="10" style="width: 118px;" aria-label="시작일 직접 입력" />
+            <label class="date-picker-trigger" title="시작일 달력 선택">
+              📅
+              <input type="date" id="summaryStartPickerHelper" aria-label="시작일 달력 선택" />
+            </label>
+          </div>
+          <span>~</span>
+          <div class="date-input-group">
+            <input type="text" id="summaryEndDate" placeholder="YYYY-MM-DD" maxlength="10" style="width: 118px;" aria-label="종료일 직접 입력" />
+            <label class="date-picker-trigger" title="종료일 달력 선택">
+              📅
+              <input type="date" id="summaryEndPickerHelper" aria-label="종료일 달력 선택" />
+            </label>
+          </div>
+          <select id="summaryGradeSelect" aria-label="통계 학년 선택"></select>
+          <select id="summaryClassSelect" aria-label="통계 반 선택"></select>
+          <select id="summaryPeriodFilterSelect" aria-label="통계 교시 필터">
+            <option value="all">전체 교시 통합 (발생 내역 모두 표시)</option>
+          </select>
+          <select id="summaryStatusFilterSelect" aria-label="지각 및 결석 구분 필터">
+            <option value="all">전체 상태 보기</option>
+            <option value="late">⚠️ 지각 있는 학생만 (조회·교시지각)</option>
+            <option value="period_late">🕒 교시 지연입실(15분 이내)만</option>
+            <option value="habitual_weekly">🔥 주간(월~금) 상습 교시지각만</option>
+            <option value="early">🏃 조퇴 있는 학생만</option>
+            <option value="skip">🚪 결과 있는 학생만</option>
+            <option value="absent">❌ 결석 전체 (모든 사유)</option>
+            <option value="absent:확인중">⏳ 확인중 (사유 미확인)만</option>
+            <option value="absent:병결">❌ 결석 · 병결만</option>
+            <option value="absent:인정결">❌ 결석 · 인정결만</option>
+            <option value="absent:미인정결">❌ 결석 · 미인정결만</option>
+            <option value="absent:기타결">❌ 결석 · 기타결만</option>
+          </select>
+          <input type="text" id="summarySearchInput" placeholder="학번 또는 이름 검색..." style="flex: 1; min-width: 140px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>학번</th>
+                <th>이름</th>
+                <th>정시입실</th>
+                <th>조회지각</th>
+                <th>교시지각(생활지도)</th>
+                <th>조퇴</th>
+                <th>결과(나이스)</th>
+                <th>결석</th>
+                <th>지각·조퇴·결과·결석 상세</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- 기초 작업 -->
-    <section id="panelSetup" class="panel hidden">
-      <h3 style="margin-top:0;">⚙️ 기초 작업 및 설정</h3>
-
-      <div class="grid-2">
-        <div class="field-group">
-          <label>방 코드</label>
-          <input id="setupRoomInput" type="text" />
+    <!-- 3. 기초 작업 탭 (관리자 전용) -->
+    <section id="tab-setup" class="tab-panel">
+      <div class="card">
+        <div class="card-title">⏰ 조회(기본 등교) 기준 시간 & 관리자 비밀번호 설정</div>
+        <div class="filter-bar" style="gap: 12px;">
+          <label style="font-size: 14px; font-weight: 800;">조회(등교) 기준 시각:</label>
+          <input type="text" id="thresholdTimeInput" value="08:30:00" placeholder="예: 083000 또는 08:30:00" maxlength="8" style="width: 175px; padding: 10px 14px; font-size: 16px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums;" />
+          <label style="font-size: 14px; font-weight: 800; margin-left: 6px;">관리자 PIN:</label>
+          <input type="text" id="setupAdminPinInput" placeholder="비워두면 PIN 없음" style="width: 185px; padding: 10px 14px; font-size: 16px; font-weight: 700;" />
+          <button type="button" id="saveGeneralSettingsBtn" class="btn btn-primary" style="padding: 10px 16px; font-size: 14px;">설정 저장</button>
         </div>
-        <div class="field-group">
-          <label>교시 지각 → 결과 자동전환 기준 (분, 기본 15분)</label>
-          <input id="setupLateToResultMin" type="number" min="1" max="120" value="15" />
-        </div>
-        <div class="field-group">
-          <label>주간(월~금) 상습 교시지각 경고 기준 (회, 기본 5회)</label>
-          <input id="setupWeeklyWarnCount" type="number" min="1" max="50" value="5" />
-        </div>
-        <div class="field-group">
-          <label>입장 PIN (비워두면 PIN 없이 바로 진입)</label>
-          <input id="setupPinInput" type="text" placeholder="예: 1234" />
+        <div class="filter-bar" style="gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-color);">
+          <label style="font-size: 13px; font-weight: 800;">교시 지각 → 결과 자동전환 기준(분):</label>
+          <input type="number" id="classLateToSkipMinsInput" min="1" max="50" value="15" style="width: 82px; padding: 8px 10px; font-size: 14px; font-weight: 800; text-align: center;" />
+          <span style="font-size: 12px; color: var(--text-muted);">분 초과 시 <strong>결과[미인정]</strong> 자동 전환</span>
+          <label style="font-size: 13px; font-weight: 800; margin-left: 8px;">주간(월~금) 상습 교시지각 경고 기준:</label>
+          <input type="number" id="weeklyHabitualThresholdInput" min="1" max="35" value="5" style="width: 82px; padding: 8px 10px; font-size: 14px; font-weight: 800; text-align: center;" />
+          <span style="font-size: 12px; color: var(--text-muted);">회 이상 시 이름 옆 경고 배지</span>
         </div>
       </div>
 
-      <div class="field-group">
-        <label>교시별 시작 시각 설정 (HH:MM)</label>
-        <div id="periodTimesGrid" class="grid-2"></div>
-      </div>
-
-      <div class="field-group">
-        <label>명렬표 일괄 입력 (한 줄에 한 명: 10101 홍길동 / 1-1-1 홍길동 / 홍길동 10101)</label>
-        <textarea id="rosterInput" rows="5" placeholder="10101 홍길동&#10;10102 김철수&#10;10103 이영희"></textarea>
-      </div>
-
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px;">
-        <button id="saveRosterBtn" class="primary" type="button">명렬표 추가·업데이트</button>
-        <button id="saveSetupBtn" type="button">시간표·기준 설정 저장</button>
-        <button id="resetAllDataBtn" class="danger" type="button">전체 데이터 초기화</button>
-        <span id="rosterResultBadge" class="badge badge-ok hidden"></span>
-      </div>
-
-      <div class="panel" style="margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h4 style="margin:0;">🕘 초기화 자동 백업 버전 관리 (최근 10개)</h4>
+      <div class="card">
+        <div class="card-title">
+          <span>🔔 조종례 및 교시별 시작(지각 기준) 시간표 설정</span>
+          <div class="action-group">
+            <button type="button" id="addPeriodSlotBtn" class="btn btn-sm">+ 교시 추가</button>
+            <button type="button" id="savePeriodScheduleBtn" class="btn btn-primary btn-sm">시간표 저장</button>
+          </div>
         </div>
-        <div id="backupList"></div>
-      </div>
-
-      <div class="panel" id="firebaseConfigSection" style="margin-bottom:0;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <h4 style="margin:0;">🔥 Firebase 실시간 동기화 설정 (Firestore)</h4>
-          <span id="fbCardBadge" class="badge badge-gray">미연결</span>
-        </div>
-        <p style="margin:0 0 10px; font-size:0.84rem; color:var(--sub);">
-          여러 기기에서 같은 방 코드로 실시간 출결을 공유하려면 Firebase 웹 설정값을 저장하세요.
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">
+          조회·각 교시 수업 시작·종례 시각을 설정하세요. (예: <code>085000</code> 또는 <code>08:50:00</code> 입력 시 자동 변환, 교시별 지각 기준 시각으로 연동됩니다.)
         </p>
-        <div class="grid-2">
-          <div class="field-group">
-            <label>apiKey</label>
-            <input id="fbApiKey" type="text" />
+        <div id="periodScheduleEditor" class="schedule-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔑 교사별 전용 PIN 발급 (담임반 고정 PIN / 교과 교사 전체 PIN)</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          - <strong>담임용</strong>: 특정 학년·반을 선택해 발급하면 해당 반만 고정됩니다.<br />
+          - <strong>교과 선생님용</strong>: 학년·반을 <code>전체 (교과 교사용)</code>으로 선택해 발급하면 모든 학년·반을 이동하며 교시별 지각을 입력할 수 있습니다.
+        </p>
+        <div class="filter-bar">
+          <select id="tPinGradeSelect">
+            <option value="all">전체 (교과 교사용)</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3" selected>3학년</option>
+          </select>
+          <select id="tPinClassSelect"></select>
+          <input type="text" id="tPinCodeInput" placeholder="전용 PIN (예: 3088)" style="width: 150px;" />
+          <button type="button" id="addTeacherPinBtn" class="btn btn-primary btn-sm">PIN 등록</button>
+        </div>
+        <div id="teacherPinList" class="student-list" style="margin-top: 10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📝 학생 명렬표 일괄 등록 및 관리</span>
+          <button type="button" id="clearAllStudentsBtn" class="btn btn-danger btn-sm">전체 명단 초기화</button>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6;">
+          한 줄에 한 명씩 <strong>학번과 이름</strong>을 입력하세요. 아래 형식 모두 자동 인식됩니다:<br />
+          - <code>10101 홍길동</code> (5자리 학번)<br />
+          - <code>1 1 1 홍길동</code> (학년 반 번호 띄어쓰기)<br />
+          - <code>1-1-1 홍길동</code> 또는 <code>1학년 1반 1번 홍길동</code><br />
+          - <code>홍길동 10101</code> (이름 먼저 입력 / 엑셀 복사 붙여넣기)
+        </p>
+        <textarea id="bulkRosterTextarea" rows="6" style="width: 100%; margin-bottom: 8px;" placeholder="[입력 예시 - 클릭하여 바로 입력하세요]&#10;10101 홍길동&#10;1 1 1 홍길동&#10;1-1-1 홍길동&#10;1학년 1반 1번 홍길동"></textarea>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+          <button type="button" id="importRosterBtn" class="btn btn-primary btn-sm">명렬표 추가·업데이트</button>
+          <span id="importRosterFeedback" style="font-size: 13px; font-weight: 800; color: var(--success);"></span>
+        </div>
+
+        <div id="setupStudentList" class="student-list" style="margin-top: 14px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🕒 초기화 자동 백업 버전 관리</span>
+          <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">최근 10개 자동 보관</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          <code>오늘 기록 초기화</code> 또는 <code>전체 명단 초기화</code> 실행 시 직전 데이터가 자동으로 저장됩니다. 실수로 초기화한 경우 원하는 시점으로 복원하거나 불필요한 버전을 삭제할 수 있습니다.
+        </p>
+        <div id="backupVersionList" class="student-list"></div>
+      </div>
+
+      <!-- Firebase 실시간 동기화 설정 카드 -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔥 Firebase 실시간 동기화 설정 (Firestore)</span>
+          <span id="fbSetupStatusText" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">연결 대기중</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          다른 기기(스마트폰·교탁 PC 등)와 같은 방 코드로 실시간 출결 데이터를 공유하려면 Firebase 웹 설정값을 저장하세요.
+        </p>
+        <div class="schedule-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbApiKeyInput">apiKey</label>
+            <input type="text" id="fbApiKeyInput" placeholder="AIzaSy..." />
           </div>
-          <div class="field-group">
-            <label>authDomain</label>
-            <input id="fbAuthDomain" type="text" />
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbAuthDomainInput">authDomain</label>
+            <input type="text" id="fbAuthDomainInput" placeholder="xxx.firebaseapp.com" />
           </div>
-          <div class="field-group">
-            <label>projectId</label>
-            <input id="fbProjectId" type="text" />
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbProjectIdInput">projectId</label>
+            <input type="text" id="fbProjectIdInput" placeholder="skyhuct-attendance" />
           </div>
-          <div class="field-group">
-            <label>storageBucket</label>
-            <input id="fbStorageBucket" type="text" />
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbStorageBucketInput">storageBucket</label>
+            <input type="text" id="fbStorageBucketInput" placeholder="xxx.firebasestorage.app" />
           </div>
-          <div class="field-group">
-            <label>messagingSenderId</label>
-            <input id="fbMessagingSenderId" type="text" />
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbMessagingSenderIdInput">messagingSenderId</label>
+            <input type="text" id="fbMessagingSenderIdInput" placeholder="612443949696" />
           </div>
-          <div class="field-group">
-            <label>appId</label>
-            <input id="fbAppId" type="text" />
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="fbAppIdInput">appId</label>
+            <input type="text" id="fbAppIdInput" placeholder="1:612443949696:web:..." />
           </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <button id="saveFbConfigBtn" class="primary" type="button">Firebase 설정 저장 및 연결</button>
-          <button id="testFbConfigBtn" type="button">연동 테스트</button>
-          <span id="fbActionMsg" style="font-size:0.84rem; font-weight:700;"></span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px;">
+          <button type="button" id="saveFirebaseConfigBtn" class="btn btn-primary btn-sm">Firebase 저장 및 연결</button>
+          <button type="button" id="testFirebaseConfigBtn" class="btn btn-sm">연동 테스트</button>
+          <span id="fbResultMessage" style="font-size:12px; font-weight:700;"></span>
         </div>
       </div>
     </section>
   </div>
 
-  <div id="toastEl" class="toast hidden"></div>
+  <div id="toast" class="toast"></div>
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -388,799 +1422,2362 @@
       messagingSenderId: "612443949696",
       appId: "1:612443949696:web:9f536e09475110f898f465"
     };
+    const FB_CONFIG_STORAGE_KEY = "homeroom_attendance_firebase_cfg_v1";
+    const FB_CLIENT_ID = "fb_client_" + Math.random().toString(36).slice(2, 9);
 
-    const DEFAULT_PERIODS = [
-      { id: "homeroom", label: "조회", start: "08:30", isClass: false },
-      { id: "p1", label: "1교시", start: "08:50", isClass: true },
-      { id: "p2", label: "2교시", start: "09:45", isClass: true },
-      { id: "p3", label: "3교시", start: "10:40", isClass: true },
-      { id: "p4", label: "4교시", start: "11:35", isClass: true },
-      { id: "p5", label: "5교시", start: "13:20", isClass: true },
-      { id: "p6", label: "6교시", start: "14:15", isClass: true },
-      { id: "p7", label: "7교시", start: "15:10", isClass: true },
-      { id: "dismissal", label: "종례", start: "16:00", isClass: false }
-    ];
+    let fbDb = null;
+    let fbUnsubscribe = null;
+    let isApplyingRemoteFbUpdate = false;
 
-    const STORAGE_KEY = "attendance_checker_main_state_v3";
-    const FB_STORAGE_KEY = "attendance_checker_fb_config_v3";
-    const SESSION_ID = "sess_" + Math.random().toString(36).slice(2, 9);
-
-    function formatToday() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    function getStoredFirebaseConfig() {
+      try {
+        const raw = window.localStorage ? window.localStorage.getItem(FB_CONFIG_STORAGE_KEY) : null;
+        if (raw) {
+          return { ...DEFAULT_FIREBASE_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return { ...DEFAULT_FIREBASE_CONFIG };
     }
 
-    function timeToMinutes(hhmm) {
-      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
-      return h * 60 + m;
+    function populateFirebaseFormInputs() {
+      const cfg = getStoredFirebaseConfig();
+      const map = {
+        fbApiKeyInput: cfg.apiKey,
+        fbAuthDomainInput: cfg.authDomain,
+        fbProjectIdInput: cfg.projectId,
+        fbStorageBucketInput: cfg.storageBucket,
+        fbMessagingSenderIdInput: cfg.messagingSenderId,
+        fbAppIdInput: cfg.appId
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || "";
+      });
     }
 
-    let appState = {
-      date: formatToday(),
-      periodId: "p1",
-      roomCode: "기본방",
-      role: "admin",
-      pin: "",
-      dark: false,
-      largeText: false,
-      resultThresholdMin: 15,
-      weeklyWarnCount: 5,
-      periods: DEFAULT_PERIODS.map((p) => ({ ...p })),
-      students: [],
-      records: {}, // records[date][periodId][studentId] = { status, category, reason, lateMin, timeStr }
-      backups: []
+    function updateFirebaseStatusUI(connected, labelText) {
+      const topBadge = document.getElementById("firebaseLiveBadge");
+      const setupText = document.getElementById("fbSetupStatusText");
+      if (topBadge) {
+        topBadge.textContent = labelText || (connected ? "🔥 Firebase 연결됨" : "🔥 Firebase 대기중");
+        topBadge.style.color = connected ? "#16a34a" : "#64748b";
+      }
+      if (setupText) {
+        setupText.textContent = labelText || (connected ? "실시간 동기화 연결됨" : "연결 대기중");
+        setupText.style.color = connected ? "#16a34a" : "#64748b";
+      }
+    }
+
+    window.syncCurrentRoomToFirebase = async function syncCurrentRoomToFirebase(roomCode, stateObj) {
+      if (isApplyingRemoteFbUpdate || !fbDb) return;
+      const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+      try {
+        await setDoc(doc(fbDb, "attendanceRooms", cleanRoom), {
+          roomStateJson: JSON.stringify(stateObj),
+          updatedBy: FB_CLIENT_ID,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (err) {
+        console.error("Firebase 쓰기 오류:", err);
+      }
     };
 
-    let firestoreDb = null;
-    let firestoreUnsub = null;
-    let suppressRemotePush = false;
-
-    function showToast(msg) {
-      const el = document.getElementById("toastEl");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
-    }
-
-    function pushBackup(reasonLabel) {
-      const snap = {
-        id: Date.now(),
-        time: new Date().toLocaleTimeString("ko-KR"),
-        label: reasonLabel,
-        studentsCount: appState.students.length,
-        data: JSON.parse(JSON.stringify({
-          students: appState.students,
-          records: appState.records,
-          periods: appState.periods
-        }))
-      };
-      appState.backups = [snap, ...(appState.backups || [])].slice(0, 10);
-    }
-
-    function loadAppState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            ...appState,
-            ...parsed,
-            periods: Array.isArray(parsed.periods) && parsed.periods.length ? parsed.periods : DEFAULT_PERIODS.map((p) => ({ ...p })),
-            students: Array.isArray(parsed.students) ? parsed.students : [],
-            records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
-            backups: Array.isArray(parsed.backups) ? parsed.backups : []
-          };
-        }
-      } catch (_) {}
-      if (!appState.date) appState.date = formatToday();
-    }
-
-    function saveAppState(syncCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      if (syncCloud && !suppressRemotePush && firestoreDb) {
-        const room = (appState.roomCode || "기본방").trim();
-        setDoc(doc(firestoreDb, "attendanceRooms", room), {
-          payload: JSON.stringify(appState),
-          updatedBy: SESSION_ID,
-          updatedAt: new Date().toISOString()
-        }, { merge: true }).catch((err) => {
-          console.error("클라우드 동기화 오류:", err);
-        });
-      }
-    }
-
-    function loadFirebaseConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(FB_STORAGE_KEY) || "null");
-        return { ...DEFAULT_FIREBASE_CONFIG, ...(saved || {}) };
-      } catch (_) {
-        return { ...DEFAULT_FIREBASE_CONFIG };
-      }
-    }
-
-    function updateFirebaseBadges(connected, labelText) {
-      const topBadge = document.getElementById("syncStatusBadge");
-      const cardBadge = document.getElementById("fbCardBadge");
-      if (topBadge) {
-        topBadge.textContent = labelText || (connected ? "실시간 동기화 연결됨" : "로컬 저장 중");
-        topBadge.className = "badge " + (connected ? "badge-ok" : "badge-gray");
-      }
-      if (cardBadge) {
-        cardBadge.textContent = connected ? "연결됨" : "미연결";
-        cardBadge.className = "badge " + (connected ? "badge-ok" : "badge-gray");
-      }
-    }
-
-    async function initFirebase(cfg) {
-      if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        updateFirebaseBadges(false, "로컬 저장 중");
+    window.connectFirebaseRoom = async function connectFirebaseRoom(roomCode, onRemoteStateReceived) {
+      const cfg = getStoredFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId) {
+        updateFirebaseStatusUI(false, "🔥 Firebase 설정 필요");
         return false;
       }
+
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbDb = getFirestore(app);
+        const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+
+        if (fbUnsubscribe) {
+          fbUnsubscribe();
+          fbUnsubscribe = null;
+        }
+
+        updateFirebaseStatusUI(true, `🔥 실시간 동기화 (${cleanRoom})`);
+
+        fbUnsubscribe = onSnapshot(doc(fbDb, "attendanceRooms", cleanRoom), (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (!data || data.updatedBy === FB_CLIENT_ID || !data.roomStateJson) return;
+          try {
+            const parsedRemote = JSON.parse(data.roomStateJson);
+            isApplyingRemoteFbUpdate = true;
+            if (typeof onRemoteStateReceived === "function") {
+              onRemoteStateReceived(parsedRemote);
+            }
+          } catch (e) {
+            console.error("원격 상태 파싱 오류:", e);
+          } finally {
+            isApplyingRemoteFbUpdate = false;
+          }
+        }, (err) => {
+          console.error("Firebase 수신 오류:", err);
+          updateFirebaseStatusUI(false, "🔥 연결 확인 필요");
+        });
+
+        return true;
+      } catch (err) {
+        console.error("Firebase 초기화 오류:", err);
+        updateFirebaseStatusUI(false, "🔥 연결 오류");
+        return false;
+      }
+    };
+
+    window.testFirebaseConnectionNow = async function testFirebaseConnectionNow(roomCode) {
+      const cfg = getStoredFirebaseConfig();
       const app = getApps().length ? getApps()[0] : initializeApp(cfg);
-      firestoreDb = getFirestore(app);
-      updateFirebaseBadges(true, "실시간 동기화 연결됨");
+      const db = getFirestore(app);
+      const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+      await setDoc(doc(db, "attendanceRooms", cleanRoom), {
+        pingAt: new Date().toISOString(),
+        pingBy: FB_CLIENT_ID
+      }, { merge: true });
+      const checkSnap = await getDoc(doc(db, "attendanceRooms", cleanRoom));
+      return checkSnap.exists();
+    };
 
-      const room = (appState.roomCode || "기본방").trim();
-      if (firestoreUnsub) {
-        firestoreUnsub();
-        firestoreUnsub = null;
-      }
+    window.addEventListener("DOMContentLoaded", () => {
+      populateFirebaseFormInputs();
+      const saveBtn = document.getElementById("saveFirebaseConfigBtn");
+      const testBtn = document.getElementById("testFirebaseConfigBtn");
+      const msgEl = document.getElementById("fbResultMessage");
 
-      firestoreUnsub = onSnapshot(doc(firestoreDb, "attendanceRooms", room), (snap) => {
-        if (!snap.exists()) return;
-        const remote = snap.data();
-        if (!remote || remote.updatedBy === SESSION_ID || !remote.payload) return;
-        try {
-          const remoteObj = JSON.parse(remote.payload);
-          suppressRemotePush = true;
-          appState = {
-            ...appState,
-            ...remoteObj,
-            date: appState.date,
-            periodId: appState.periodId
+      if (saveBtn) {
+        saveBtn.addEventListener("click", async () => {
+          const nextCfg = {
+            apiKey: (document.getElementById("fbApiKeyInput")?.value || "").trim(),
+            authDomain: (document.getElementById("fbAuthDomainInput")?.value || "").trim(),
+            projectId: (document.getElementById("fbProjectIdInput")?.value || "").trim(),
+            storageBucket: (document.getElementById("fbStorageBucketInput")?.value || "").trim(),
+            messagingSenderId: (document.getElementById("fbMessagingSenderIdInput")?.value || "").trim(),
+            appId: (document.getElementById("fbAppIdInput")?.value || "").trim()
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-          renderAll();
-        } catch (_) {
-        } finally {
-          suppressRemotePush = false;
-        }
-      }, () => {
-        updateFirebaseBadges(false, "동기화 확인 필요");
-      });
-
-      return true;
-    }
-
-    function parseRosterLines(text) {
-      return text
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line, idx) => {
-          const parts = line.split(/\s+/);
-          let code = "";
-          let name = "";
-          if (parts.length >= 2) {
-            if (/^\d{3,5}$|^[\d-]+$/.test(parts[0])) {
-              code = parts[0];
-              name = parts.slice(1).join(" ");
-            } else {
-              name = parts.slice(0, parts.length - 1).join(" ");
-              code = parts[parts.length - 1];
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(nextCfg));
             }
-          } else {
-            name = line;
-            code = String(idx + 1).padStart(2, "0");
+          } catch (e) {}
+          const activeRoom = (document.getElementById("entryRoomInput")?.value || "우리학교3학년").trim();
+          const ok = await window.connectFirebaseRoom(activeRoom, window.__applyRemoteFirebaseState);
+          if (ok && typeof window.__pushCurrentFirebaseState === "function") {
+            await window.__pushCurrentFirebaseState();
           }
-          return { id: `${code}_${name}_${idx}`, code, name };
-        });
-    }
-
-    function getEffectiveStudentRecord(dateStr, periodId, studentId) {
-      const dayRec = appState.records[dateStr] || {};
-      const direct = (dayRec[periodId] || {})[studentId];
-      if (direct) return { ...direct, inherited: false };
-
-      const idx = appState.periods.findIndex((p) => p.id === periodId);
-      for (let i = idx - 1; i >= 0; i--) {
-        const prevPeriod = appState.periods[i];
-        const prevRec = (dayRec[prevPeriod.id] || {})[studentId];
-        if (prevRec && (prevRec.status === "결석" || prevRec.status === "조퇴")) {
-          return {
-            ...prevRec,
-            inherited: true,
-            fromLabel: prevPeriod.label
-          };
-        }
-        if (prevRec && (prevRec.status === "정시입실" || prevRec.status === "지각" || prevRec.status === "결과")) {
-          break;
-        }
-      }
-      return null;
-    }
-
-    function countWeeklyClassLate(studentId, dateStr) {
-      const base = new Date(dateStr + "T00:00:00");
-      if (Number.isNaN(base.getTime())) return 0;
-      const dow = base.getDay();
-      const diffMon = dow === 0 ? -6 : 1 - dow;
-      const mon = new Date(base);
-      mon.setDate(base.getDate() + diffMon);
-
-      let total = 0;
-      for (let i = 0; i < 5; i++) {
-        const cur = new Date(mon);
-        cur.setDate(mon.getDate() + i);
-        const ds = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-        const dayMap = appState.records[ds] || {};
-        appState.periods.filter((p) => p.isClass).forEach((p) => {
-          const rec = (dayMap[p.id] || {})[studentId];
-          if (rec && rec.status === "지각") total += 1;
+          if (msgEl) {
+            msgEl.textContent = ok ? "✅ Firebase 설정 저장 및 실시간 연결 완료!" : "⚠️ apiKey와 projectId를 입력해 주세요.";
+            msgEl.style.color = ok ? "#16a34a" : "#dc2626";
+          }
         });
       }
-      return total;
-    }
 
-    function recordStudentStatus(studentId, status, extra = {}) {
-      const dateStr = appState.date;
-      const pid = appState.periodId;
-      if (!appState.records[dateStr]) appState.records[dateStr] = {};
-      if (!appState.records[dateStr][pid]) appState.records[dateStr][pid] = {};
-
-      const prev = appState.records[dateStr][pid][studentId] || {};
-      const periodObj = appState.periods.find((p) => p.id === pid) || appState.periods[0];
-      const now = new Date();
-      const nowStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-
-      let nextStatus = status;
-      let nextCategory = extra.category || prev.category || "미인정";
-      let nextLateMin = extra.lateMin !== undefined ? extra.lateMin : (prev.lateMin || 0);
-
-      if (status === "지각") {
-        if (!nextCategory || nextCategory === "확인중") nextCategory = "미인정";
-        if (periodObj.isClass) {
-          if (!nextLateMin || nextLateMin <= 0) {
-            const nowMin = now.getHours() * 60 + now.getMinutes();
-            nextLateMin = Math.max(1, nowMin - timeToMinutes(periodObj.start));
+      if (testBtn) {
+        testBtn.addEventListener("click", async () => {
+          const activeRoom = (document.getElementById("entryRoomInput")?.value || "우리학교3학년").trim();
+          try {
+            const exists = await window.testFirebaseConnectionNow(activeRoom);
+            if (msgEl) {
+              msgEl.textContent = exists ? `✅ Firestore 연결 정상 (${activeRoom})` : "⚠️ 문서 확인 필요";
+              msgEl.style.color = "#16a34a";
+            }
+          } catch (err) {
+            if (msgEl) {
+              msgEl.textContent = "❌ 연결 실패: " + err.message;
+              msgEl.style.color = "#dc2626";
+            }
           }
-          if (nextLateMin > Number(appState.resultThresholdMin || 15)) {
-            nextStatus = "결과";
-            nextCategory = "미인정";
-            showToast(`${appState.resultThresholdMin}분 초과로 결과[미인정] 전환됨`);
-          }
-        }
-      } else if (status === "정시입실") {
-        nextCategory = "정상";
-        nextLateMin = 0;
+        });
       }
+    });
+  </script>
 
-      appState.records[dateStr][pid][studentId] = {
-        status: nextStatus,
-        category: nextCategory,
-        reason: extra.reason !== undefined ? extra.reason : (prev.reason || ""),
-        lateMin: nextLateMin,
-        timeStr: extra.timeStr || prev.timeStr || nowStr
+  <script>
+    (function () {
+      const META_KEY = 'homeroom_attendance_meta_v3';
+      const ROOM_KEY_PREFIX = 'homeroom_attendance_room_v3_';
+      const UI_PREF_KEY = 'homeroom_attendance_ui_pref_v1';
+      const DEFAULT_PERIOD_SCHEDULE = [
+        { id: 'morning', label: '조회', time: '08:30:00', isHomeroom: true },
+        { id: 'p1', label: '1교시', time: '08:50:00' },
+        { id: 'p2', label: '2교시', time: '09:45:00' },
+        { id: 'p3', label: '3교시', time: '10:40:00' },
+        { id: 'p4', label: '4교시', time: '11:35:00' },
+        { id: 'p5', label: '5교시', time: '13:30:00' },
+        { id: 'p6', label: '6교시', time: '14:25:00' },
+        { id: 'p7', label: '7교시', time: '15:20:00' },
+        { id: 'closing', label: '종례', time: '16:10:00', isHomeroom: true }
+      ];
+
+      const memoryStorageFallback = {};
+      let isPersistentStorageAvailable = false;
+
+      let currentRoomCode = '우리학교3학년';
+      let selectedGrade = 'all';
+      let selectedClass = 'all';
+      let teacherAssignedGrade = 'all';
+      let teacherAssignedClass = 'all';
+      let selectedPeriodId = 'morning';
+      let uiPrefs = {
+        theme: 'auto',
+        largeText: false
       };
 
-      saveAppState(true);
-      renderDaily();
-      renderStats();
-    }
-
-    function updateStudentReason(studentId, reasonText) {
-      const dateStr = appState.date;
-      const pid = appState.periodId;
-      if (!appState.records[dateStr]) appState.records[dateStr] = {};
-      if (!appState.records[dateStr][pid]) appState.records[dateStr][pid] = {};
-      const cur = appState.records[dateStr][pid][studentId] || {
-        status: "지각",
-        category: "미인정",
-        lateMin: 0,
-        timeStr: ""
+      let appState = {
+        roomCode: '우리학교3학년',
+        entryMode: 'admin',
+        adminPin: '',
+        thresholdTime: '08:30:00',
+        classLateToSkipMinutes: 15,
+        weeklyHabitualLateThreshold: 5,
+        periodSchedule: JSON.parse(JSON.stringify(DEFAULT_PERIOD_SCHEDULE)),
+        teacherPins: {},
+        students: [],
+        records: {},
+        backups: []
       };
-      appState.records[dateStr][pid][studentId] = { ...cur, reason: reasonText };
-      saveAppState(true);
-    }
 
-    function renderTopbar() {
-      document.getElementById("roomBadge").textContent = appState.roomCode || "기본방";
-      document.getElementById("roleBadge").textContent = appState.role === "admin" ? "관리자" : "교사";
-      document.getElementById("dateInput").value = appState.date;
-      document.body.classList.toggle("dark", !!appState.dark);
-      document.body.classList.toggle("large-text", !!appState.largeText);
-      document.getElementById("themeToggleBtn").textContent = appState.dark ? "☀️ 라이트" : "🌙 다크";
-    }
-
-    function renderDaily() {
-      const periodBar = document.getElementById("periodBar");
-      periodBar.innerHTML = "";
-      appState.periods.forEach((p) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = b.className = "period-btn" + (p.id === appState.periodId ? " active-period" : "");
-        b.textContent = `${p.label} (${p.start})`;
-        b.onclick = () => {
-          appState.periodId = p.id;
-          saveAppState(false);
-          renderDaily();
-        };
-        periodBar.appendChild(b);
-      });
-
-      const curPeriod = appState.periods.find((p) => p.id === appState.periodId);
-      document.getElementById("resetPeriodBtn").textContent = `${curPeriod ? curPeriod.label : "현재 교시"} 기록 초기화`;
-
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const onlyUnchecked = document.getElementById("onlyUncheckedChk").checked;
-      const container = document.getElementById("studentRows");
-      container.innerHTML = "";
-
-      const list = appState.students.filter((s) => {
-        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
-        if (onlyUnchecked && rec) return false;
-        if (!q) return true;
-        return s.name.toLowerCase().includes(q) || String(s.code).toLowerCase().includes(q);
-      });
-
-      if (!list.length) {
-        container.innerHTML = `<p style="color:var(--sub);">표시할 학생이 없습니다. [⚙️ 기초 작업]에서 명렬표를 등록해 주세요.</p>`;
-        return;
+      function getClassLateToSkipMinutes() {
+        const v = parseInt(appState.classLateToSkipMinutes, 10);
+        return !Number.isNaN(v) && v >= 1 && v <= 50 ? v : 15;
       }
 
-      list.forEach((s) => {
-        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
-        const weeklyLate = countWeeklyClassLate(s.id, appState.date);
-        const row = document.createElement("div");
-        row.className = "student-row";
-        if (rec) {
-          if (rec.status === "정시입실") row.classList.add("status-present");
-          else if (rec.status === "지각") row.classList.add("status-late");
-          else row.classList.add("status-bad");
-        }
+      function getWeeklyHabitualThreshold() {
+        const v = parseInt(appState.weeklyHabitualLateThreshold, 10);
+        return !Number.isNaN(v) && v >= 1 && v <= 35 ? v : 5;
+      }
 
-        let stateBadge = `<span class="badge badge-gray">미체크</span>`;
-        if (rec) {
-          if (rec.status === "정시입실") {
-            stateBadge = `<span class="badge badge-ok">정시입실 ${rec.timeStr ? `(${rec.timeStr})` : ""}</span>`;
-          } else if (rec.status === "지각") {
-            const minPart = rec.lateMin ? ` +${rec.lateMin}분` : "";
-            const inhPart = rec.inherited ? ` · ${rec.fromLabel}~연동` : "";
-            stateBadge = `<span class="badge badge-warn">지각 [${rec.category}]${minPart}${inhPart}</span>`;
-          } else {
-            const inhPart = rec.inherited ? ` (${rec.fromLabel}~연동)` : "";
-            stateBadge = `<span class="badge badge-bad">${rec.status} [${rec.category}]${inhPart}</span>`;
-          }
-        }
+      function isRegularClassPeriod(periodId) {
+        const p = getPeriodList().find((item) => item.id === periodId);
+        return Boolean(p && !p.isHomeroom && p.id !== 'morning' && p.id !== 'closing');
+      }
 
-        const warnBadge = weeklyLate >= Number(appState.weeklyWarnCount || 5)
-          ? `<span class="badge badge-bad">🔥 주간 교시지각 ${weeklyLate}회</span>`
-          : "";
+      function timeStrToSeconds(tStr) {
+        const norm = normalizeTimeStr(tStr);
+        const [hh, mm, ss] = norm.split(':').map(Number);
+        return (hh * 3600) + (mm * 60) + (ss || 0);
+      }
 
-        const left = document.createElement("div");
-        left.className = "student-left";
-        left.innerHTML = `<span class="student-name">${s.code} ${s.name}</span> ${stateBadge} ${warnBadge}`;
+      function secondsToTimeStr(totalSecs) {
+        const clamped = Math.max(0, Math.min(86399, Math.floor(totalSecs)));
+        const hh = Math.floor(clamped / 3600);
+        const mm = Math.floor((clamped % 3600) / 60);
+        const ss = clamped % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      }
 
-        const controls = document.createElement("div");
-        controls.className = "student-controls";
+      function calcDelayMinutes(arrivalTime, thresholdTime) {
+        const diffSecs = timeStrToSeconds(arrivalTime) - timeStrToSeconds(thresholdTime);
+        if (diffSecs <= 0) return 0;
+        return Math.ceil(diffSecs / 60);
+      }
 
-        const btnIn = document.createElement("button");
-        btnIn.type = "button";
-        btnIn.textContent = "입실";
-        btnIn.onclick = () => recordStudentStatus(s.id, "정시입실");
+      function getSchoolWeekRange(dateStr) {
+        const norm = normalizeDateInput(dateStr) || getTodayStr();
+        const [y, m, d] = norm.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dayOfWeek = dt.getDay();
+        const diffToMonday = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+        const monday = new Date(y, m - 1, d + diffToMonday);
+        const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+        const fmt = (dateObj) => `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+        return { monday: fmt(monday), friday: fmt(friday) };
+      }
 
-        const btnLate = document.createElement("button");
-        btnLate.type = "button";
-        btnLate.textContent = "지각";
-        btnLate.onclick = () => recordStudentStatus(s.id, "지각", { category: "미인정" });
+      function getWeeklyClassLateStats(studentId, referenceDateStr) {
+        const { monday, friday } = getSchoolWeekRange(referenceDateStr);
+        const periods = getPeriodList();
+        let count = 0;
+        let totalDelayMins = 0;
 
-        const btnEarly = document.createElement("button");
-        btnEarly.type = "button";
-        btnEarly.textContent = "조퇴";
-        btnEarly.onclick = () => recordStudentStatus(s.id, "조퇴", { category: rec?.category || "미인정" });
-
-        const btnResult = document.createElement("button");
-        btnResult.type = "button";
-        btnResult.textContent = "결과";
-        btnResult.onclick = () => recordStudentStatus(s.id, "결과", { category: rec?.category || "미인정" });
-
-        const btnAbsent = document.createElement("button");
-        btnAbsent.type = "button";
-        btnAbsent.textContent = "결석";
-        btnAbsent.onclick = () => recordStudentStatus(s.id, "결석", { category: rec?.category || "미인정" });
-
-        const selCat = document.createElement("select");
-        ["미인정", "질병", "인정", "기타", "확인중"].forEach((c) => {
-          const opt = document.createElement("option");
-          opt.value = c;
-          opt.textContent = c;
-          if ((rec?.category || "미인정") === c) opt.selected = true;
-          selCat.appendChild(opt);
-        });
-        selCat.onchange = () => {
-          const st = rec && rec.status !== "정시입실" ? rec.status : "지각";
-          recordStudentStatus(s.id, st, { category: selCat.value, reason: inpReason.value });
-        };
-
-        const inpReason = document.createElement("input");
-        inpReason.type = "text";
-        inpReason.className = "reason-box";
-        inpReason.placeholder = "사유 입력...";
-        inpReason.value = rec?.reason || "";
-        inpReason.onchange = () => updateStudentReason(s.id, inpReason.value);
-
-        controls.append(btnIn, btnLate, btnEarly, btnResult, btnAbsent, selCat, inpReason);
-        row.append(left, controls);
-        container.appendChild(row);
-      });
-    }
-
-    function renderStats() {
-      const tbody = document.getElementById("statsBody");
-      tbody.innerHTML = "";
-      appState.students.forEach((s) => {
-        let hLate = 0, early = 0, result = 0, absent = 0, cLateCnt = 0, cLateMin = 0;
-        const notes = [];
-
-        Object.entries(appState.records).forEach(([dStr, dayObj]) => {
-          appState.periods.forEach((p, idx) => {
-            const r = (dayObj[p.id] || {})[s.id];
-            if (!r || r.status === "정시입실") return;
-
-            if (idx > 0) {
-              const prev = (dayObj[appState.periods[idx - 1].id] || {})[s.id];
-              if (prev && (prev.status === "결석" || prev.status === "조퇴") && prev.status === r.status && prev.category === r.category) {
-                return;
-              }
+        Object.keys(appState.records || {}).forEach((dStr) => {
+          if (dStr < monday || dStr > friday) return;
+          periods.forEach((pObj) => {
+            if (!isRegularClassPeriod(pObj.id)) return;
+            const raw = getRawDayPeriodRecordsMap(dStr, pObj.id)[studentId];
+            if (raw && raw.status === 'late') {
+              count++;
+              const mins = typeof raw.delayMins === 'number'
+                ? raw.delayMins
+                : (raw.time ? calcDelayMinutes(raw.time, normalizeTimeStr(pObj.time)) : 0);
+              totalDelayMins += Math.max(0, mins);
             }
-
-            if (r.status === "지각") {
-              if (p.id === "homeroom") hLate++;
-              else {
-                cLateCnt++;
-                cLateMin += Number(r.lateMin || 0);
-              }
-            } else if (r.status === "조퇴") early++;
-            else if (r.status === "결과") result++;
-            else if (r.status === "결석") absent++;
-
-            notes.push(`${dStr.slice(5)} ${p.label} ${r.status}[${r.category}]${r.lateMin ? `(+${r.lateMin}분)` : ""}${r.reason ? `(${r.reason})` : ""}`);
           });
         });
 
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${s.code} ${s.name}</strong></td>
-          <td>${hLate}</td>
-          <td>${early}</td>
-          <td>${result}</td>
-          <td>${absent}</td>
-          <td>${cLateCnt}회 / ${cLateMin}분</td>
-          <td>${notes.join(", ") || "-"}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+        return { count, totalDelayMins, monday, friday };
+      }
 
-    function renderSetup() {
-      document.getElementById("setupRoomInput").value = appState.roomCode || "기본방";
-      document.getElementById("setupLateToResultMin").value = appState.resultThresholdMin ?? 15;
-      document.getElementById("setupWeeklyWarnCount").value = appState.weeklyWarnCount ?? 5;
-      document.getElementById("setupPinInput").value = appState.pin || "";
+      function getPeriodList() {
+        if (!Array.isArray(appState.periodSchedule) || appState.periodSchedule.length === 0) {
+          appState.periodSchedule = cloneDefaultSchedule();
+        }
+        return appState.periodSchedule;
+      }
 
-      const grid = document.getElementById("periodTimesGrid");
-      grid.innerHTML = "";
-      appState.periods.forEach((p, i) => {
-        const box = document.createElement("div");
-        box.className = "field-group";
-        box.style.marginBottom = "4px";
-        box.innerHTML = `<label>${p.label} 시작 시각</label>`;
-        const inp = document.createElement("input");
-        inp.type = "text";
-        inp.value = p.start;
-        inp.onchange = () => {
-          appState.periods[i].start = inp.value.trim() || p.start;
-          saveAppState(true);
-          renderDaily();
+      function getActivePeriodObj() {
+        const list = getPeriodList();
+        const found = list.find((p) => p.id === selectedPeriodId);
+        if (found) return found;
+        selectedPeriodId = list[0].id;
+        return list[0];
+      }
+
+      function getActiveThresholdTime() {
+        const period = getActivePeriodObj();
+        if (period.id === 'morning') {
+          return normalizeTimeStr(appState.thresholdTime || period.time || '08:30:00');
+        }
+        return normalizeTimeStr(period.time || '08:50:00');
+      }
+
+      function detectCurrentPeriodId() {
+        const list = getPeriodList();
+        const now = getCurrentTimeStr();
+        let bestId = list[0].id;
+        for (let i = 0; i < list.length; i++) {
+          const itemTime = normalizeTimeStr(list[i].time);
+          const [hh, mm] = itemTime.split(':').map(Number);
+          const totalMins = Math.max(0, hh * 60 + mm - 10);
+          const earlyStr = `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}:00`;
+          if (now >= earlyStr) {
+            bestId = list[i].id;
+          }
+        }
+        return bestId;
+      }
+
+      function getRawDayPeriodRecordsMap(dateStr, periodId) {
+        const dayObj = appState.records[dateStr];
+        if (!dayObj || typeof dayObj !== 'object') return {};
+        if (dayObj[periodId] && typeof dayObj[periodId] === 'object') {
+          return dayObj[periodId];
+        }
+        if (periodId === 'morning') {
+          const legacyMap = {};
+          Object.keys(dayObj).forEach((key) => {
+            const val = dayObj[key];
+            if (val && typeof val === 'object' && 'status' in val) {
+              legacyMap[key] = val;
+            }
+          });
+          return legacyMap;
+        }
+        return {};
+      }
+
+      function getDayPeriodRecordsMap(dateStr, periodId) {
+        const periods = getPeriodList();
+        const targetIdx = periods.findIndex((p) => p.id === periodId);
+        const rawCurrent = getRawDayPeriodRecordsMap(dateStr, periodId);
+        if (targetIdx <= 0) return rawCurrent;
+
+        const effectiveMap = { ...rawCurrent };
+        appState.students.forEach((stu) => {
+          if (effectiveMap[stu.id]) return;
+          for (let i = targetIdx - 1; i >= 0; i--) {
+            const prevPeriod = periods[i];
+            const prevRec = getRawDayPeriodRecordsMap(dateStr, prevPeriod.id)[stu.id];
+            if (!prevRec) continue;
+            if (prevRec.status === 'absent' || prevRec.status === 'early') {
+              effectiveMap[stu.id] = {
+                ...prevRec,
+                inheritedFromId: prevPeriod.id,
+                inheritedFromLabel: prevPeriod.label
+              };
+            }
+            break;
+          }
+        });
+        return effectiveMap;
+      }
+
+      function setStudentPeriodRecord(dateStr, periodId, studentId, recordObj) {
+        if (!appState.records[dateStr] || typeof appState.records[dateStr] !== 'object') {
+          appState.records[dateStr] = {};
+        }
+        if (!appState.records[dateStr][periodId] || typeof appState.records[dateStr][periodId] !== 'object') {
+          appState.records[dateStr][periodId] = {};
+          if (periodId === 'morning') {
+            Object.keys(appState.records[dateStr]).forEach((k) => {
+              const v = appState.records[dateStr][k];
+              if (v && typeof v === 'object' && 'status' in v) {
+                appState.records[dateStr][periodId][k] = v;
+                delete appState.records[dateStr][k];
+              }
+            });
+          }
+        }
+        appState.records[dateStr][periodId][studentId] = recordObj;
+      }
+
+      function deleteStudentPeriodRecord(dateStr, periodId, studentId) {
+        const dayObj = appState.records[dateStr];
+        if (!dayObj) return;
+        if (dayObj[periodId] && typeof dayObj[periodId] === 'object') {
+          delete dayObj[periodId][studentId];
+        }
+        if (periodId === 'morning' && dayObj[studentId] && typeof dayObj[studentId] === 'object' && 'status' in dayObj[studentId]) {
+          delete dayObj[studentId];
+        }
+      }
+
+      function getStudentPriorEventsSummary(dateStr, currentPeriodId, studentId) {
+        const periods = getPeriodList();
+        const currIdx = periods.findIndex((p) => p.id === currentPeriodId);
+        if (currIdx <= 0) return [];
+        const statusShort = { late: '지각', early: '조퇴', skip: '결과', absent: '결석' };
+        const items = [];
+        for (let i = 0; i < currIdx; i++) {
+          const p = periods[i];
+          const rec = getRawDayPeriodRecordsMap(dateStr, p.id)[studentId];
+          if (rec && statusShort[rec.status]) {
+            items.push(`${p.label} ${statusShort[rec.status]}`);
+          }
+        }
+        return items;
+      }
+
+      function getStudentDailyRecordedEvents(dateStr, studentId) {
+        const periods = getPeriodList();
+        const events = [];
+        periods.forEach((p, idx) => {
+          const rec = getRawDayPeriodRecordsMap(dateStr, p.id)[studentId];
+          if (rec) {
+            events.push({
+              periodIndex: idx,
+              periodId: p.id,
+              periodLabel: p.label,
+              rec
+            });
+          }
+        });
+        return events;
+      }
+
+      function generateDailyReportText(scopeMode = 'current', filterMode = 'all_status') {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const scopeLabel = selectedGrade === 'all'
+          ? '전체 학급'
+          : (selectedClass === 'all' ? `${selectedGrade}학년 전체` : `${selectedGrade}학년 ${selectedClass}반`);
+
+        const scopeStudents = appState.students
+          .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
+          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+
+        const statusNameMap = {
+          late: '지각',
+          early: '조퇴',
+          skip: '결과',
+          absent: '결석'
         };
-        box.appendChild(inp);
-        grid.appendChild(box);
-      });
 
-      const backupBox = document.getElementById("backupList");
-      backupBox.innerHTML = "";
-      if (!appState.backups.length) {
-        backupBox.innerHTML = `<span style="color:var(--sub); font-size:0.84rem;">저장된 백업 버전이 없습니다.</span>`;
-      } else {
-        appState.backups.forEach((b) => {
-          const item = document.createElement("div");
-          item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:0.84rem;";
-          item.innerHTML = `<span>[${b.time}] ${b.label} (학생 ${b.studentsCount}명)</span>`;
-          const btnRestore = document.createElement("button");
-          btnRestore.type = "button";
-          btnRestore.textContent = "복원";
-          btnRestore.onclick = () => {
-            appState.students = JSON.parse(JSON.stringify(b.data.students || []));
-            appState.records = JSON.parse(JSON.stringify(b.data.records || {}));
-            appState.periods = JSON.parse(JSON.stringify(b.data.periods || DEFAULT_PERIODS));
-            saveAppState(true);
-            renderAll();
-            showToast("백업 버전에서 복원되었습니다.");
+        const isUnexcusedOnly = filterMode === 'unexcused_only';
+        const isRecordMatched = (rec) => {
+          if (!rec || !statusNameMap[rec.status]) return false;
+          if (!isUnexcusedOnly) return true;
+          const t = String(rec.absentType || '').trim();
+          return t === '미인정' || t === '미인정결';
+        };
+
+        const headerKindLabel = isUnexcusedOnly ? '미인정 출결 명단' : '전체 출결현황 명단';
+        const emptyKindLabel = isUnexcusedOnly ? '- 미인정 지각·조퇴·결과·결석 학생 없음' : '- 지각·조퇴·결과·결석 학생 없음';
+
+        if (scopeMode === 'all') {
+          const periods = getPeriodList();
+          const lines = [`[${dateStr}] ${scopeLabel} ${headerKindLabel} (전체 교시 통합)`];
+          let count = 0;
+
+          scopeStudents.forEach((stu) => {
+            const stuEvents = [];
+            periods.forEach((pObj) => {
+              const raw = getRawDayPeriodRecordsMap(dateStr, pObj.id)[stu.id];
+              if (isRecordMatched(raw)) {
+                const label = statusNameMap[raw.status];
+                const typeTag = raw.absentType ? `[${raw.absentType}]` : '';
+                const timeTag = raw.time ? `(${raw.time})` : '';
+                const reasonTag = raw.reason ? ` - ${raw.reason}` : '';
+                stuEvents.push(`${pObj.label} ${label}${timeTag} ${typeTag}${reasonTag}`.trim());
+              }
+            });
+            if (stuEvents.length > 0) {
+              count++;
+              lines.push(`- ${stu.no} ${stu.name}: ${stuEvents.join(' / ')}`);
+            }
+          });
+
+          if (count === 0) {
+            lines.push(emptyKindLabel);
+          }
+          return lines.join('\n');
+        }
+
+        const activePeriod = getActivePeriodObj();
+        const dayRecords = getDayPeriodRecordsMap(dateStr, selectedPeriodId);
+        const lines = [`[${dateStr} ${activePeriod.label}] ${scopeLabel} ${headerKindLabel}`];
+        let count = 0;
+
+        scopeStudents.forEach((stu) => {
+          const rec = dayRecords[stu.id];
+          if (!isRecordMatched(rec)) return;
+          count++;
+          const label = statusNameMap[rec.status];
+          const typeTag = rec.absentType ? `[${rec.absentType}]` : '';
+          const timeTag = rec.time ? `(${rec.time})` : '';
+          const inheritedTag = rec.inheritedFromLabel ? `(${rec.inheritedFromLabel}~연동)` : '';
+          const reasonTag = rec.reason ? ` - ${rec.reason}` : '';
+          lines.push(`- ${stu.no} ${stu.name}: ${label}${timeTag} ${typeTag}${inheritedTag}${reasonTag}`.trim());
+        });
+
+        if (count === 0) {
+          lines.push(emptyKindLabel);
+        }
+        return lines.join('\n');
+      }
+
+      async function copyTextToClipboard(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (err) {}
+        const ta = document.getElementById('dailyReportTextarea');
+        if (ta) {
+          ta.focus();
+          ta.select();
+          try {
+            return document.execCommand('copy');
+          } catch (e) {}
+        }
+        return false;
+      }
+
+      async function updateDailyReportText(shouldCopy = true, forcedTypeMode = null) {
+        const box = document.getElementById('dailyReportCopyBox');
+        const ta = document.getElementById('dailyReportTextarea');
+        const scopeSel = document.getElementById('dailyReportScopeSelect');
+        const typeSel = document.getElementById('dailyReportTypeSelect');
+        const titleEl = document.getElementById('dailyReportBoxTitle');
+        if (!box || !ta) return;
+
+        if (forcedTypeMode && typeSel) {
+          typeSel.value = forcedTypeMode;
+        }
+        const filterMode = typeSel ? typeSel.value : 'all_status';
+        const scopeMode = scopeSel ? scopeSel.value : 'current';
+
+        if (titleEl) {
+          titleEl.textContent = filterMode === 'unexcused_only'
+            ? '🚨 미인정 명단 텍스트 (바로 붙여넣기용)'
+            : '📋 전체 출결현황 텍스트 (바로 붙여넣기용)';
+        }
+
+        const text = generateDailyReportText(scopeMode, filterMode);
+        box.style.display = 'flex';
+        ta.value = text;
+
+        if (shouldCopy) {
+          const ok = await copyTextToClipboard(text);
+          const toastLabel = filterMode === 'unexcused_only' ? '미인정 명단이' : '전체 출결현황 명단이';
+          showToast(ok ? `${toastLabel} 클립보드에 복사되었습니다.` : '아래 텍스트 창에서 복사해 주세요.');
+        }
+      }
+
+      function detectPersistentStorage() {
+        try {
+          if (!window.localStorage) return false;
+          const probeKey = '__storage_probe__';
+          window.localStorage.setItem(probeKey, '1');
+          window.localStorage.removeItem(probeKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      isPersistentStorageAvailable = detectPersistentStorage();
+
+      function readStorageItem(key) {
+        try {
+          if (isPersistentStorageAvailable && window.localStorage) {
+            const val = window.localStorage.getItem(key);
+            if (val !== null) return val;
+          }
+        } catch (err) {}
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+          ? memoryStorageFallback[key]
+          : null;
+      }
+
+      function writeStorageItem(key, value) {
+        memoryStorageFallback[key] = value;
+        try {
+          if (isPersistentStorageAvailable && window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (err) {}
+      }
+
+      function sanitizeRoomCode(raw) {
+        const cleaned = String(raw || '').trim().replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ\-]/g, '');
+        return cleaned || '우리학교3학년';
+      }
+
+      function getRoomStorageKey(roomCode) {
+        return ROOM_KEY_PREFIX + sanitizeRoomCode(roomCode);
+      }
+
+      function normalizeClassNumber(val) {
+        const str = String(val || '').trim();
+        if (!str || str === 'all') return str;
+        const num = parseInt(str, 10);
+        return Number.isNaN(num) ? str : String(num);
+      }
+
+      function parseGradeAndClass(studentNo) {
+        const raw = String(studentNo || '').trim();
+        const sepMatch = raw.match(/(\d+)\s*(?:학년|[-/. ]+)\s*(\d+)/);
+        if (sepMatch) {
+          return {
+            grade: String(parseInt(sepMatch[1], 10)),
+            classNo: String(parseInt(sepMatch[2], 10))
           };
-          item.appendChild(btnRestore);
-          backupBox.appendChild(item);
+        }
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length >= 5) {
+          return {
+            grade: String(parseInt(digits.slice(0, 1), 10)),
+            classNo: String(parseInt(digits.slice(1, 3), 10))
+          };
+        }
+        if (digits.length === 4) {
+          return {
+            grade: String(parseInt(digits.slice(0, 1), 10)),
+            classNo: String(parseInt(digits.slice(1, 2), 10))
+          };
+        }
+        return { grade: '', classNo: '' };
+      }
+
+      function formatStandardStudentNo(grade, classNo, number) {
+        const g = String(parseInt(grade, 10));
+        const c = String(parseInt(classNo, 10)).padStart(2, '0');
+        const n = String(parseInt(number, 10)).padStart(2, '0');
+        return `${g}${c}${n}`;
+      }
+
+      function normalizeDateInput(val) {
+        const raw = String(val || '').trim();
+        if (!raw) return null;
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length === 8) {
+          const y = digits.slice(0, 4);
+          const m = digits.slice(4, 6);
+          const d = digits.slice(6, 8);
+          if (parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12 && parseInt(d, 10) >= 1 && parseInt(d, 10) <= 31) {
+            return `${y}-${m}-${d}`;
+          }
+        }
+        const match = raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+        if (match) {
+          const y = match[1];
+          const m = String(parseInt(match[2], 10)).padStart(2, '0');
+          const d = String(parseInt(match[3], 10)).padStart(2, '0');
+          if (parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12 && parseInt(d, 10) >= 1 && parseInt(d, 10) <= 31) {
+            return `${y}-${m}-${d}`;
+          }
+        }
+        return null;
+      }
+
+      function cloneDefaultSchedule() {
+        return JSON.parse(JSON.stringify(DEFAULT_PERIOD_SCHEDULE));
+      }
+
+      function parseFlexibleTimeInput(raw, baseThresholdTime = null) {
+        const str = String(raw || '').trim();
+        if (!str) return null;
+
+        const offsetMatch = str.match(/^\+?(\d{1,2})\s*분?$/);
+        if (offsetMatch && baseThresholdTime) {
+          const addMins = parseInt(offsetMatch[1], 10);
+          if (!Number.isNaN(addMins) && addMins >= 0 && addMins <= 120) {
+            return secondsToTimeStr(timeStrToSeconds(baseThresholdTime) + (addMins * 60));
+          }
+        }
+
+        const digits = str.replace(/\D/g, '');
+        if (!str.includes(':')) {
+          if (digits.length === 6) {
+            const hh = parseInt(digits.slice(0, 2), 10);
+            const mm = parseInt(digits.slice(2, 4), 10);
+            const ss = parseInt(digits.slice(4, 6), 10);
+            if (hh <= 23 && mm <= 59 && ss <= 59) {
+              return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+            }
+            return null;
+          }
+          if (digits.length === 4) {
+            const hh = parseInt(digits.slice(0, 2), 10);
+            const mm = parseInt(digits.slice(2, 4), 10);
+            if (hh <= 23 && mm <= 59) {
+              return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+            }
+            return null;
+          }
+          if (digits.length === 3) {
+            const hh = parseInt(digits.slice(0, 1), 10);
+            const mm = parseInt(digits.slice(1, 3), 10);
+            if (hh <= 23 && mm <= 59) {
+              return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+            }
+            return null;
+          }
+          return null;
+        }
+        const parts = str.split(':');
+        if (parts.length < 2 || parts.length > 3) return null;
+        const hh = parseInt(parts[0], 10);
+        const mm = parseInt(parts[1], 10);
+        const ss = parts[2] !== undefined && parts[2] !== '' ? parseInt(parts[2], 10) : 0;
+        if (Number.isNaN(hh) || Number.isNaN(mm) || Number.isNaN(ss)) return null;
+        if (hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) return null;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      }
+
+      function doesRoomExistInStorage(roomCode) {
+        const cleanRoom = sanitizeRoomCode(roomCode);
+        const roomRaw = readStorageItem(getRoomStorageKey(cleanRoom));
+        if (!roomRaw) return false;
+        try {
+          const parsed = JSON.parse(roomRaw);
+          return Boolean(
+            parsed && (
+              (Array.isArray(parsed.students) && parsed.students.length > 0) ||
+              (parsed.teacherPins && Object.keys(parsed.teacherPins).length > 0) ||
+              String(parsed.adminPin || '').trim() !== ''
+            )
+          );
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function applyParsedRoomData(parsed, preserveMode = null) {
+        if (parsed && typeof parsed === 'object') {
+          const loadedSchedule = Array.isArray(parsed.periodSchedule) && parsed.periodSchedule.length > 0
+            ? parsed.periodSchedule
+            : cloneDefaultSchedule();
+          const morningItem = loadedSchedule.find((p) => p.id === 'morning');
+          const syncedThreshold = parsed.thresholdTime || (morningItem && morningItem.time) || '08:30:00';
+          if (morningItem) morningItem.time = syncedThreshold;
+
+          appState = {
+            roomCode: currentRoomCode,
+            entryMode: preserveMode || (parsed.entryMode === 'teacher' ? 'teacher' : 'admin'),
+            adminPin: typeof parsed.adminPin === 'string' ? parsed.adminPin : '',
+            thresholdTime: syncedThreshold,
+            classLateToSkipMinutes: typeof parsed.classLateToSkipMinutes === 'number' ? parsed.classLateToSkipMinutes : 15,
+            weeklyHabitualLateThreshold: typeof parsed.weeklyHabitualLateThreshold === 'number' ? parsed.weeklyHabitualLateThreshold : 5,
+            periodSchedule: loadedSchedule,
+            teacherPins: (parsed.teacherPins && typeof parsed.teacherPins === 'object') ? parsed.teacherPins : {},
+            students: Array.isArray(parsed.students) ? parsed.students : [],
+            records: (parsed.records && typeof parsed.records === 'object') ? parsed.records : {},
+            backups: Array.isArray(parsed.backups) ? parsed.backups : []
+          };
+        } else {
+          appState = {
+            roomCode: currentRoomCode,
+            entryMode: preserveMode || 'admin',
+            adminPin: '',
+            thresholdTime: '08:30:00',
+            classLateToSkipMinutes: 15,
+            weeklyHabitualLateThreshold: 5,
+            periodSchedule: cloneDefaultSchedule(),
+            teacherPins: {},
+            students: [],
+            records: {},
+            backups: []
+          };
+        }
+      }
+
+      function loadRoomState(roomCode, preserveMode = null) {
+        const cleanRoom = sanitizeRoomCode(roomCode);
+        currentRoomCode = cleanRoom;
+        try {
+          const roomRaw = readStorageItem(getRoomStorageKey(cleanRoom));
+          if (roomRaw) {
+            applyParsedRoomData(JSON.parse(roomRaw), preserveMode);
+            return;
+          }
+        } catch (err) {
+          console.error('방 데이터 불러오기 오류:', err);
+        }
+        applyParsedRoomData(null, preserveMode);
+      }
+
+      function loadState() {
+        try {
+          const metaRaw = readStorageItem(META_KEY);
+          if (metaRaw) {
+            const meta = JSON.parse(metaRaw);
+            if (meta && meta.lastRoomCode) {
+              currentRoomCode = sanitizeRoomCode(meta.lastRoomCode);
+            }
+          }
+        } catch (err) {
+          console.error('메타 정보 불러오기 오류:', err);
+        }
+        loadRoomState(currentRoomCode);
+      }
+
+      function saveState() {
+        try {
+          const cleanRoom = sanitizeRoomCode(currentRoomCode);
+          currentRoomCode = cleanRoom;
+          appState.roomCode = cleanRoom;
+          writeStorageItem(META_KEY, JSON.stringify({ lastRoomCode: cleanRoom }));
+          writeStorageItem(getRoomStorageKey(cleanRoom), JSON.stringify(appState));
+          if (typeof window.syncCurrentRoomToFirebase === 'function') {
+            window.syncCurrentRoomToFirebase(cleanRoom, appState);
+          }
+        } catch (err) {
+          showToast('데이터 저장 중 오류가 발생했습니다.');
+        }
+      }
+
+      window.__applyRemoteFirebaseState = function (remoteParsed) {
+        if (!remoteParsed || typeof remoteParsed !== 'object') return;
+        const cleanRoom = sanitizeRoomCode(currentRoomCode);
+        applyParsedRoomData(remoteParsed, appState.entryMode);
+        writeStorageItem(getRoomStorageKey(cleanRoom), JSON.stringify(appState));
+        renderAll();
+      };
+
+      window.__pushCurrentFirebaseState = function () {
+        if (typeof window.syncCurrentRoomToFirebase === 'function') {
+          return window.syncCurrentRoomToFirebase(currentRoomCode, appState);
+        }
+      };
+
+      function showToast(msg, undoBackupId = null) {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = '';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = msg;
+        toast.appendChild(textSpan);
+
+        if (undoBackupId) {
+          const undoBtn = document.createElement('button');
+          undoBtn.type = 'button';
+          undoBtn.className = 'toast-undo-btn';
+          undoBtn.textContent = '↩ 방금 전으로 되돌리기';
+          undoBtn.addEventListener('click', () => {
+            window._restoreBackupVersion(undoBackupId, true);
+          });
+          toast.appendChild(undoBtn);
+        }
+
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), undoBackupId ? 5500 : 2500);
+      }
+
+      function createBackupSnapshot(reasonLabel) {
+        if (!Array.isArray(appState.backups)) appState.backups = [];
+        const recordDatesCount = Object.keys(appState.records || {}).length;
+        let totalRecordItems = 0;
+        Object.values(appState.records || {}).forEach((dayMap) => {
+          totalRecordItems += Object.keys(dayMap || {}).length;
+        });
+
+        const snapshot = {
+          id: `bak_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          createdAt: `${getTodayStr()} ${getCurrentTimeStr()}`,
+          reason: reasonLabel,
+          studentCount: appState.students.length,
+          recordDatesCount,
+          totalRecordItems,
+          payload: {
+            adminPin: appState.adminPin,
+            thresholdTime: appState.thresholdTime,
+            periodSchedule: JSON.parse(JSON.stringify(getPeriodList())),
+            teacherPins: JSON.parse(JSON.stringify(appState.teacherPins || {})),
+            students: JSON.parse(JSON.stringify(appState.students || [])),
+            records: JSON.parse(JSON.stringify(appState.records || {}))
+          }
+        };
+
+        appState.backups.unshift(snapshot);
+        if (appState.backups.length > 10) {
+          appState.backups = appState.backups.slice(0, 10);
+        }
+        return snapshot.id;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getCurrentTimeStr() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function normalizeTimeStr(t) {
+        const parts = String(t || '').trim().split(':');
+        if (parts.length < 2) return '08:30:00';
+        const hh = String(parts[0]).padStart(2, '0');
+        const mm = String(parts[1]).padStart(2, '0');
+        const ss = String(parts[2] || '00').padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const w = weekdays[now.getDay()];
+
+        const dateEl = document.getElementById('liveDateDisplay');
+        if (dateEl) {
+          dateEl.textContent = `${y}년 ${m}월 ${d}일 (${w})`;
+        }
+        const nowTimeStr = getCurrentTimeStr();
+        const clockEl = document.getElementById('liveClock');
+        clockEl.textContent = nowTimeStr;
+        const threshold = getActiveThresholdTime();
+        clockEl.classList.toggle('is-late-now', nowTimeStr > threshold);
+      }
+
+      function applyUiPreferences() {
+        const root = document.documentElement;
+        const themeBtn = document.getElementById('toggleThemeBtn');
+        const fontBtn = document.getElementById('toggleFontSizeBtn');
+
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const effectiveDark = uiPrefs.theme === 'dark' || (uiPrefs.theme === 'auto' && prefersDark);
+
+        if (uiPrefs.theme === 'auto') {
+          root.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', uiPrefs.theme);
+        }
+
+        if (themeBtn) {
+          themeBtn.textContent = effectiveDark ? '☀️ 라이트' : '🌙 다크';
+        }
+
+        document.body.classList.toggle('large-text-mode', Boolean(uiPrefs.largeText));
+        if (fontBtn) {
+          fontBtn.classList.toggle('btn-active-toggle', Boolean(uiPrefs.largeText));
+          fontBtn.textContent = uiPrefs.largeText ? '🔍 보통 글씨' : '🔍 글씨 크게';
+        }
+      }
+
+      function loadUiPreferences() {
+        try {
+          const raw = readStorageItem(UI_PREF_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              uiPrefs.theme = ['light', 'dark', 'auto'].includes(parsed.theme) ? parsed.theme : 'auto';
+              uiPrefs.largeText = Boolean(parsed.largeText);
+            }
+          }
+        } catch (err) {}
+        applyUiPreferences();
+      }
+
+      function saveUiPreferences() {
+        writeStorageItem(UI_PREF_KEY, JSON.stringify(uiPrefs));
+      }
+
+      function populateGradeClassDropdowns() {
+        const grades = ['1', '2', '3'];
+        const classes = Array.from({ length: 15 }, (_, i) => String(i + 1));
+
+        const gradeOptions = `<option value="all">전체 학년</option>` +
+          grades.map((g) => `<option value="${g}">${g}학년</option>`).join('');
+        const classOptions = `<option value="all">전체 반</option>` +
+          classes.map((c) => `<option value="${c}">${c}반</option>`).join('');
+
+        const gSel = document.getElementById('gradeFilterSelect');
+        const cSel = document.getElementById('classFilterSelect');
+        const sgSel = document.getElementById('summaryGradeSelect');
+        const scSel = document.getElementById('summaryClassSelect');
+        const tpClass = document.getElementById('tPinClassSelect');
+        const spSel = document.getElementById('summaryPeriodFilterSelect');
+
+        gSel.innerHTML = gradeOptions;
+        cSel.innerHTML = classOptions;
+        sgSel.innerHTML = gradeOptions;
+        scSel.innerHTML = classOptions;
+
+        if (tpClass.options.length === 0) {
+          tpClass.innerHTML = `<option value="all">전체 반</option>` +
+            classes.map((c) => `<option value="${c}">${c}반</option>`).join('');
+        }
+
+        if (spSel) {
+          const prevSp = spSel.value || 'all';
+          spSel.innerHTML = `<option value="all">전체 교시 통합 (발생 내역 모두 표시)</option>` +
+            getPeriodList().map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)} (${normalizeTimeStr(p.time).slice(0, 5)})</option>`).join('');
+          spSel.value = Array.from(spSel.options).some((o) => o.value === prevSp) ? prevSp : 'all';
+        }
+
+        gSel.value = selectedGrade;
+        cSel.value = selectedClass;
+        sgSel.value = selectedGrade;
+        scSel.value = selectedClass;
+      }
+
+      function enforceEntryScope() {
+        const isTeacher = appState.entryMode === 'teacher';
+        const isGradeLocked = isTeacher && teacherAssignedGrade !== 'all';
+        const isClassLocked = isTeacher && teacherAssignedClass !== 'all';
+        const gSel = document.getElementById('gradeFilterSelect');
+        const cSel = document.getElementById('classFilterSelect');
+        const sgSel = document.getElementById('summaryGradeSelect');
+        const scSel = document.getElementById('summaryClassSelect');
+        const setupBtn = document.getElementById('setupTabBtn');
+
+        gSel.disabled = isGradeLocked;
+        cSel.disabled = isClassLocked;
+        sgSel.disabled = isGradeLocked;
+        scSel.disabled = isClassLocked;
+        setupBtn.disabled = isTeacher;
+
+        if (isTeacher && document.getElementById('tab-setup').classList.contains('active')) {
+          switchTab('daily');
+        }
+      }
+
+      function matchesGradeClassFilter(student, gradeFilter, classFilter) {
+        const parsed = parseGradeAndClass(student.no);
+        if (gradeFilter !== 'all' && parsed.grade !== String(gradeFilter)) {
+          return false;
+        }
+        if (classFilter !== 'all' && normalizeClassNumber(parsed.classNo) !== normalizeClassNumber(classFilter)) {
+          return false;
+        }
+        return true;
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+        });
+        renderAll();
+      }
+
+      function renderPeriodSelectorBar() {
+        const container = document.getElementById('periodSelectorList');
+        if (!container) return;
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const periods = getPeriodList();
+        const scopeStudents = appState.students.filter((stu) =>
+          matchesGradeClassFilter(stu, selectedGrade, selectedClass)
+        );
+
+        const resetBtn = document.getElementById('resetTodayRecordsBtn');
+        if (resetBtn && !resetBtn.dataset.pending) {
+          resetBtn.textContent = `${getActivePeriodObj().label} 기록 초기화`;
+        }
+
+        container.innerHTML = periods.map((p) => {
+          const pRecs = getDayPeriodRecordsMap(dateStr, p.id);
+          let issueCount = 0;
+          scopeStudents.forEach((stu) => {
+            const r = pRecs[stu.id];
+            if (r && (r.status === 'late' || r.status === 'early' || r.status === 'skip' || r.status === 'absent')) issueCount++;
+          });
+          const activeClass = p.id === selectedPeriodId ? 'active' : '';
+          const timeShort = normalizeTimeStr(p.time).slice(0, 5);
+          const countBadge = issueCount > 0 ? `<span class="period-chip-badge">${issueCount}</span>` : '';
+          return `
+            <button type="button" class="period-chip-btn ${activeClass}" onclick="window._selectPeriod('${escapeHtml(p.id)}')">
+              <span>${escapeHtml(p.label)}</span>
+              <span class="period-chip-time">(${timeShort})</span>
+              ${countBadge}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderDailyChecklist() {
+        renderPeriodSelectorBar();
+        if (document.getElementById('dailyReportCopyBox')?.style.display !== 'none') {
+          updateDailyReportText(false);
+        }
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const query = document.getElementById('searchStudentInput').value.trim().toLowerCase();
+        const unmarkedOnly = Boolean(document.getElementById('unmarkedOnlyCheckbox')?.checked);
+        const dayRecords = getDayPeriodRecordsMap(dateStr, selectedPeriodId);
+
+        const scopeStudents = appState.students
+          .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
+          .filter((stu) => {
+            if (!query) return true;
+            return stu.no.toLowerCase().includes(query) || stu.name.toLowerCase().includes(query);
+          })
+          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+
+        let presentCount = 0;
+        let lateCount = 0;
+        let earlyCount = 0;
+        let skipCount = 0;
+        let absentCount = 0;
+        let unmarkedCount = 0;
+
+        scopeStudents.forEach((stu) => {
+          const rec = dayRecords[stu.id];
+          if (!rec) unmarkedCount++;
+          else if (rec.status === 'present') presentCount++;
+          else if (rec.status === 'late') lateCount++;
+          else if (rec.status === 'early') earlyCount++;
+          else if (rec.status === 'skip') skipCount++;
+          else if (rec.status === 'absent') absentCount++;
+        });
+
+        const filteredStudents = unmarkedOnly
+          ? scopeStudents.filter((stu) => !dayRecords[stu.id])
+          : scopeStudents;
+
+        document.getElementById('dailyStatsGrid').innerHTML = `
+          <div class="stat-box"><div class="stat-label">대상</div><div class="stat-value">${scopeStudents.length}명</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:var(--success)">정시입실</div><div class="stat-value" style="color:var(--success)">${presentCount}명</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:var(--danger)">지각</div><div class="stat-value" style="color:var(--danger)">${lateCount}명</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:var(--warning)">조퇴</div><div class="stat-value" style="color:var(--warning)">${earlyCount}명</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:#7c3aed">결과</div><div class="stat-value" style="color:#7c3aed">${skipCount}명</div></div>
+          <div class="stat-box"><div class="stat-label" style="color:var(--absent)">결석</div><div class="stat-value" style="color:var(--absent)">${absentCount}명</div></div>
+          <div class="stat-box"><div class="stat-label">미체크</div><div class="stat-value">${unmarkedCount}명</div></div>
+        `;
+
+        const listContainer = document.getElementById('dailyStudentList');
+        if (filteredStudents.length === 0) {
+          const scopeHint = (appState.entryMode === 'teacher' && appState.students.length > 0)
+            ? `<p style="font-size: 13px; margin-top: 6px;">현재 <strong>${escapeHtml(selectedGrade)}학년 ${escapeHtml(selectedClass)}반</strong>으로 고정되어 있습니다. (방 전체 인원: ${appState.students.length}명)</p>`
+            : '';
+          listContainer.innerHTML = `<div class="empty-state">${unmarkedOnly ? '미체크 상태인 학생이 없습니다.' : '조건에 해당하는 학생이 없습니다.'}${scopeHint}</div>`;
+          return;
+        }
+
+        listContainer.innerHTML = filteredStudents.map((stu) => {
+          const rec = dayRecords[stu.id];
+          const isInherited = Boolean(rec && rec.inheritedFromId);
+          const priorItems = getStudentPriorEventsSummary(dateStr, selectedPeriodId, stu.id);
+          const priorHistoryHtml = (!isInherited && priorItems.length > 0)
+            ? `<span class="prev-history-mini" title="당일 앞 교시 출결 이력">${escapeHtml(priorItems.join(' · '))}</span>`
+            : '';
+          const weeklyStats = getWeeklyClassLateStats(stu.id, dateStr);
+          const habitualLimit = getWeeklyHabitualThreshold();
+          const habitualBadgeHtml = weeklyStats.count >= habitualLimit
+            ? `<span class="habitual-late-badge" title="이번 주(월~금) 교시 지연입실 총 ${weeklyStats.count}회 (누적 ${weeklyStats.totalDelayMins}분)">🔥 주간 교시지각 ${weeklyStats.count}회</span>`
+            : '';
+          let statusBadge = `<span class="status-pill status-unmarked">미체크</span>`;
+          let rowStateClass = '';
+          const isPresent = rec && !isInherited && rec.status === 'present';
+          const isLate = rec && !isInherited && rec.status === 'late';
+          const isEarly = rec && !isInherited && rec.status === 'early';
+          const isSkip = rec && !isInherited && rec.status === 'skip';
+          const isAbsent = rec && !isInherited && rec.status === 'absent';
+          const hasSubDetail = isLate || isEarly || isSkip || isAbsent;
+          const currentTimeVal = (isPresent || isLate || isSkip) && rec.time ? rec.time : '';
+          const subTypeVal = hasSubDetail && rec.absentType ? rec.absentType : (isAbsent ? '병결' : '질병');
+          const reasonVal = !isInherited && rec && rec.reason ? rec.reason : '';
+
+          if (rec) {
+            const typeTag = rec.absentType ? `[${escapeHtml(rec.absentType)}]` : '';
+            const reasonTag = rec.reason ? ` ${escapeHtml(rec.reason)}` : '';
+            const timeTag = rec.time ? ` <span class="status-time-big">${escapeHtml(rec.time)}</span>` : '';
+            const delayMinsVal = typeof rec.delayMins === 'number'
+              ? rec.delayMins
+              : (rec.time ? calcDelayMinutes(rec.time, getActiveThresholdTime()) : 0);
+            const delayTag = delayMinsVal > 0 ? ` <span class="delay-min-tag">(+${delayMinsVal}분)</span>` : '';
+            const inheritedTag = isInherited ? ` <span class="status-inherited-tag">${escapeHtml(rec.inheritedFromLabel)}~연동</span>` : '';
+            if (rec.status === 'present') {
+              rowStateClass = 'row-present';
+              statusBadge = `<span class="status-pill status-present">✅ 정시입실${timeTag}${reasonTag}</span>`;
+            } else if (rec.status === 'late') {
+              rowStateClass = 'row-late';
+              statusBadge = `<span class="status-pill status-late">⚠️ 지각 ${typeTag}${timeTag}${delayTag}${reasonTag}</span>`;
+            } else if (rec.status === 'early') {
+              rowStateClass = 'row-early';
+              statusBadge = `<span class="status-pill status-early">🏃 조퇴 ${typeTag}${timeTag}${inheritedTag}${reasonTag}</span>`;
+            } else if (rec.status === 'skip') {
+              rowStateClass = 'row-skip';
+              statusBadge = `<span class="status-pill status-skip">🚪 결과 ${typeTag}${timeTag}${delayTag}${reasonTag}</span>`;
+            } else if (rec.status === 'absent') {
+              rowStateClass = 'row-absent';
+              statusBadge = `<span class="status-pill status-absent">❌ 결석 ${typeTag}${inheritedTag}${reasonTag}</span>`;
+            }
+          }
+
+          const typeOptionsHtml = isAbsent
+            ? `
+              <option value="확인중" ${subTypeVal === '확인중' ? 'selected' : ''}>확인중</option>
+              <option value="병결" ${subTypeVal === '병결' ? 'selected' : ''}>병결</option>
+              <option value="인정결" ${subTypeVal === '인정결' ? 'selected' : ''}>인정결</option>
+              <option value="미인정결" ${subTypeVal === '미인정결' ? 'selected' : ''}>미인정결</option>
+              <option value="기타결" ${subTypeVal === '기타결' ? 'selected' : ''}>기타결</option>
+            `
+            : `
+              <option value="확인중" ${subTypeVal === '확인중' ? 'selected' : ''}>확인중</option>
+              <option value="질병" ${subTypeVal === '질병' ? 'selected' : ''}>질병</option>
+              <option value="인정" ${subTypeVal === '인정' ? 'selected' : ''}>인정</option>
+              <option value="미인정" ${subTypeVal === '미인정' ? 'selected' : ''}>미인정</option>
+              <option value="기타" ${subTypeVal === '기타' ? 'selected' : ''}>기타</option>
+            `;
+
+          const statusTypeSelectHtml = hasSubDetail ? `
+            <span class="inline-absent-box">
+              <select aria-label="출결 구분" onchange="window._updateAbsentDetail('${stu.id}', this.value, null)">
+                ${typeOptionsHtml}
+              </select>
+            </span>
+          ` : '';
+
+          return `
+            <div class="student-row ${rowStateClass}">
+              <div class="student-info">
+                <span class="student-no">${escapeHtml(stu.no)}</span>
+                <span class="student-name">${escapeHtml(stu.name)}</span>
+                ${statusBadge}
+                ${habitualBadgeHtml}
+                ${priorHistoryHtml}
+              </div>
+              <div class="action-group">
+                <button type="button" class="btn row-compact-btn ${isPresent ? 'btn-success' : 'btn-primary'}" onclick="window._checkInNow('${stu.id}')">${isPresent ? '입실취소' : '입실'}</button>
+                <input type="text" class="inline-time-input" value="${escapeHtml(currentTimeVal)}" placeholder="0854/+4" maxlength="8"
+                  title="시각(085400) 또는 늦은 분(+4) 입력"
+                  aria-label="${escapeHtml(stu.name)} 입실 시각 또는 지연 분 입력"
+                  onchange="window._saveInlineTime('${stu.id}', this.value)"
+                  onkeydown="if(event.key==='Enter'){window._saveInlineTime('${stu.id}', this.value);}" />
+                <button type="button" class="btn row-compact-btn ${isLate ? 'btn-danger' : ''}" onclick="window._markStatusType('${stu.id}', 'late')">${isLate ? '지각취소' : '지각'}</button>
+                <button type="button" class="btn row-compact-btn ${isEarly ? 'btn-warning-active' : ''}" onclick="window._markStatusType('${stu.id}', 'early')">${isEarly ? '조퇴취소' : '조퇴'}</button>
+                <button type="button" class="btn row-compact-btn ${isSkip ? 'btn-skip-active' : ''}" onclick="window._markStatusType('${stu.id}', 'skip')">${isSkip ? '결과취소' : '결과'}</button>
+                <button type="button" class="btn row-compact-btn ${isAbsent ? 'btn-danger' : ''}" onclick="window._markAbsent('${stu.id}')">${isAbsent ? '결석취소' : '결석'}</button>
+                ${statusTypeSelectHtml}
+                <input type="text" class="inline-reason-input" value="${escapeHtml(reasonVal)}" placeholder="사유 입력..."
+                  aria-label="${escapeHtml(stu.name)} 사유 입력"
+                  onchange="window._updateAbsentDetail('${stu.id}', null, this.value)"
+                  onkeydown="if(event.key==='Enter'){this.blur();}" />
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderSummaryTable() {
+        const startDate = normalizeDateInput(document.getElementById('summaryStartDate').value);
+        const endDate = normalizeDateInput(document.getElementById('summaryEndDate').value);
+        const gFilter = document.getElementById('summaryGradeSelect').value;
+        const cFilter = document.getElementById('summaryClassSelect').value;
+        const periodFilter = document.getElementById('summaryPeriodFilterSelect')?.value || 'all';
+        const statusFilter = document.getElementById('summaryStatusFilterSelect')?.value || 'all';
+        const summaryQuery = (document.getElementById('summarySearchInput')?.value || '').trim().toLowerCase();
+        const periods = getPeriodList();
+        const targetPeriods = periodFilter === 'all'
+          ? periods
+          : periods.filter((p) => p.id === periodFilter);
+        const refDateForWeek = endDate || getTodayStr();
+        const habitualLimit = getWeeklyHabitualThreshold();
+
+        const targetStudents = appState.students
+          .filter((stu) => matchesGradeClassFilter(stu, gFilter, cFilter))
+          .filter((stu) => !summaryQuery || stu.no.toLowerCase().includes(summaryQuery) || stu.name.toLowerCase().includes(summaryQuery))
+          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+
+        const dates = Object.keys(appState.records)
+          .filter((d) => (!startDate || d >= startDate) && (!endDate || d <= endDate))
+          .sort();
+
+        const tbody = document.getElementById('summaryTableBody');
+        const renderedRows = [];
+
+        targetStudents.forEach((stu) => {
+          let present = 0;
+          let homeroomLate = 0;
+          let periodLate = 0;
+          let periodLateTotalMins = 0;
+          let early = 0;
+          let skip = 0;
+          let absent = 0;
+          let matchedAbsentCount = 0;
+          const detailItems = [];
+          const weeklyStats = getWeeklyClassLateStats(stu.id, refDateForWeek);
+
+          dates.forEach((d) => {
+            const eventsToCount = periodFilter === 'all'
+              ? getStudentDailyRecordedEvents(d, stu.id)
+              : targetPeriods
+                  .map((pObj, idx) => {
+                    const rec = getDayPeriodRecordsMap(d, pObj.id)[stu.id];
+                    return rec ? { periodIndex: idx, periodId: pObj.id, periodLabel: pObj.label, rec } : null;
+                  })
+                  .filter(Boolean);
+
+            eventsToCount.forEach(({ periodId, periodLabel, rec }) => {
+              const periodTag = periodFilter === 'all' ? `[${periodLabel}] ` : '';
+              const isClassSlot = isRegularClassPeriod(periodId);
+              const pObj = periods.find((p) => p.id === periodId);
+              const delayMinsVal = typeof rec.delayMins === 'number'
+                ? rec.delayMins
+                : (rec.time && pObj ? calcDelayMinutes(rec.time, normalizeTimeStr(pObj.time)) : 0);
+              const delayStr = delayMinsVal > 0 ? ` +${delayMinsVal}분` : '';
+
+              if (rec.status === 'present') {
+                present++;
+              } else if (rec.status === 'late') {
+                if (isClassSlot) {
+                  periodLate++;
+                  periodLateTotalMins += Math.max(0, delayMinsVal);
+                } else {
+                  homeroomLate++;
+                }
+                if (statusFilter === 'all' || statusFilter === 'late' || (statusFilter === 'period_late' && isClassSlot) || statusFilter === 'habitual_weekly') {
+                  const typeStr = rec.absentType ? `[${rec.absentType}]` : '';
+                  const timeStr = rec.time ? `(${rec.time}${delayStr})` : '';
+                  const reasonText = rec.reason ? ` ${rec.reason}` : '';
+                  const kindName = isClassSlot ? '교시지각' : '조회지각';
+                  detailItems.push(`${periodTag}${kindName} ${d.slice(5)}${timeStr} ${typeStr}${reasonText}`.trim());
+                }
+              } else if (rec.status === 'early') {
+                early++;
+                if (statusFilter === 'all' || statusFilter === 'early') {
+                  const typeStr = rec.absentType ? `[${rec.absentType}]` : '';
+                  const timeStr = rec.time ? `(${rec.time})` : '';
+                  const reasonText = rec.reason ? ` ${rec.reason}` : '';
+                  detailItems.push(`${periodTag}조퇴 ${d.slice(5)}${timeStr} ${typeStr}${reasonText}`.trim());
+                }
+              } else if (rec.status === 'skip') {
+                skip++;
+                if (statusFilter === 'all' || statusFilter === 'skip') {
+                  const typeStr = rec.absentType ? `[${rec.absentType}]` : '';
+                  const timeStr = rec.time ? `(${rec.time}${delayStr})` : '';
+                  const reasonText = rec.reason ? ` ${rec.reason}` : '';
+                  detailItems.push(`${periodTag}결과 ${d.slice(5)}${timeStr} ${typeStr}${reasonText}`.trim());
+                }
+              } else if (rec.status === 'absent') {
+                absent++;
+                const recAbsentType = rec.absentType || '병결';
+                const targetAbsentSubType = statusFilter.startsWith('absent:') ? statusFilter.split(':')[1] : null;
+                const isAbsentMatched =
+                  statusFilter === 'all' ||
+                  statusFilter === 'absent' ||
+                  (targetAbsentSubType && recAbsentType === targetAbsentSubType);
+
+                if (isAbsentMatched) {
+                  matchedAbsentCount++;
+                  const typeStr = rec.absentType ? `[${rec.absentType}]` : '';
+                  const reasonText = rec.reason ? ` ${rec.reason}` : '';
+                  detailItems.push(`${periodTag}결석 ${d.slice(5)} ${typeStr}${reasonText}`.trim());
+                }
+              }
+            });
+          });
+
+          if (statusFilter === 'late' && (homeroomLate + periodLate) === 0) return;
+          if (statusFilter === 'period_late' && periodLate === 0) return;
+          if (statusFilter === 'habitual_weekly' && weeklyStats.count < habitualLimit) return;
+          if (statusFilter === 'early' && early === 0) return;
+          if (statusFilter === 'skip' && skip === 0) return;
+          if (statusFilter === 'absent' && absent === 0) return;
+          if (statusFilter.startsWith('absent:') && matchedAbsentCount === 0) return;
+
+          const periodLateCell = periodLate > 0
+            ? `${periodLate}회 <span style="font-size:11px; color:var(--text-muted);">(총 ${periodLateTotalMins}분)</span>`
+            : '0회';
+          const weeklyWarnHtml = weeklyStats.count >= habitualLimit
+            ? ` <span class="habitual-late-badge">🔥 주간 ${weeklyStats.count}회</span>`
+            : '';
+
+          renderedRows.push(`
+            <tr>
+              <td><strong>${escapeHtml(stu.no)}</strong></td>
+              <td>${escapeHtml(stu.name)}${weeklyWarnHtml}</td>
+              <td style="color:var(--success); font-weight:700;">${present}회</td>
+              <td style="color:var(--danger); font-weight:700;">${homeroomLate}회</td>
+              <td style="color:#d97706; font-weight:700;">${periodLateCell}</td>
+              <td style="color:var(--warning); font-weight:700;">${early}회</td>
+              <td style="color:#7c3aed; font-weight:700;">${skip}회</td>
+              <td style="color:var(--absent); font-weight:700;">${absent}회</td>
+              <td style="white-space: normal;">${detailItems.length ? escapeHtml(detailItems.join(', ')) : '-'}</td>
+            </tr>
+          `);
+        });
+
+        if (renderedRows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:20px;">조건에 해당하는 학생 기록이 없습니다.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = renderedRows.join('');
+      }
+
+      function renderSetupPanel() {
+        document.getElementById('thresholdTimeInput').value = normalizeTimeStr(appState.thresholdTime);
+        document.getElementById('setupAdminPinInput').value = appState.adminPin || '';
+        const skipMinsInp = document.getElementById('classLateToSkipMinsInput');
+        if (skipMinsInp) skipMinsInp.value = getClassLateToSkipMinutes();
+        const habitualInp = document.getElementById('weeklyHabitualThresholdInput');
+        if (habitualInp) habitualInp.value = getWeeklyHabitualThreshold();
+
+        const scheduleContainer = document.getElementById('periodScheduleEditor');
+        if (scheduleContainer) {
+          scheduleContainer.innerHTML = getPeriodList().map((p, idx) => {
+            const removeBtnHtml = p.isHomeroom
+              ? `<span style="font-size:11px; color:var(--text-muted); font-weight:700;">기본</span>`
+              : `<button type="button" class="btn btn-sm" style="padding:4px 8px; font-size:11px; color:var(--danger);" onclick="window._removePeriodSlot(${idx})">삭제</button>`;
+            return `
+              <div class="schedule-item-card">
+                <span class="schedule-item-label">${escapeHtml(p.label)}</span>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <input type="text" class="schedule-item-time" data-period-id="${escapeHtml(p.id)}" value="${escapeHtml(normalizeTimeStr(p.time))}" maxlength="8" />
+                  ${removeBtnHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const pinContainer = document.getElementById('teacherPinList');
+        const pinEntries = Object.entries(appState.teacherPins || {});
+        if (pinEntries.length === 0) {
+          pinContainer.innerHTML = `<div class="empty-state" style="padding: 14px;">등록된 교사 전용 PIN이 없습니다.</div>`;
+        } else {
+          pinContainer.innerHTML = pinEntries.map(([pin, info]) => {
+            const targetDesc = info.grade === 'all'
+              ? '전체 학년·반 (교과 교사용)'
+              : `${escapeHtml(info.grade)}학년 ${info.classNo === 'all' ? '전체 반' : escapeHtml(info.classNo) + '반'}`;
+            return `
+              <div class="student-row">
+                <div class="student-info">
+                  <strong>${targetDesc}</strong> · 전용 PIN: <code>${escapeHtml(pin)}</code>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="window._removeTeacherPin('${escapeHtml(pin)}')">삭제</button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const setupList = document.getElementById('setupStudentList');
+        if (appState.students.length === 0) {
+          setupList.innerHTML = `<div class="empty-state">등록된 학생이 없습니다. 위 입력란에서 명렬표를 일괄 등록해 주세요.</div>`;
+        } else {
+          const sorted = [...appState.students].sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          setupList.innerHTML = sorted.map((stu) => `
+            <div class="student-row">
+              <div class="student-info">
+                <span class="student-no">${escapeHtml(stu.no)}</span>
+                <span class="student-name">${escapeHtml(stu.name)}</span>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window._deleteStudent('${stu.id}')">삭제</button>
+            </div>
+          `).join('');
+        }
+
+        const backupContainer = document.getElementById('backupVersionList');
+        if (backupContainer) {
+          const backups = Array.isArray(appState.backups) ? appState.backups : [];
+          if (backups.length === 0) {
+            backupContainer.innerHTML = `<div class="empty-state" style="padding: 14px;">저장된 초기화 백업 버전이 없습니다.</div>`;
+          } else {
+            backupContainer.innerHTML = backups.map((bak) => `
+              <div class="student-row">
+                <div class="student-info">
+                  <span class="student-no">${escapeHtml(bak.createdAt)}</span>
+                  <strong>${escapeHtml(bak.reason)}</strong>
+                  <span style="font-size:12px; color:var(--text-muted);">(학생 ${bak.studentCount}명 · 기록 ${bak.recordDatesCount}일치)</span>
+                </div>
+                <div class="action-group">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="window._restoreBackupVersion('${escapeHtml(bak.id)}')">이 버전으로 복원</button>
+                  <button type="button" class="btn btn-sm" onclick="window._deleteBackupVersion('${escapeHtml(bak.id)}')">삭제</button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+
+      function renderQuickStudentDatalist() {
+        const dl = document.getElementById('quickStudentDatalist');
+        if (!dl) return;
+        const scopeStudents = appState.students
+          .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
+          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+        dl.innerHTML = scopeStudents
+          .map((stu) => `<option value="${escapeHtml(stu.no)} ${escapeHtml(stu.name)}"></option>`)
+          .join('');
+      }
+
+      function renderAll() {
+        const badge = document.getElementById('roleStatusBadge');
+        if (appState.entryMode === 'teacher') {
+          const scopeText = teacherAssignedGrade === 'all'
+            ? '전 학년·반 (교과 교사)'
+            : (teacherAssignedClass === 'all' ? `${selectedGrade}학년 전체 반` : `${selectedGrade}학년 ${selectedClass}반`);
+          badge.textContent = `👩‍🏫 교사 모드 · 방: ${currentRoomCode} (${scopeText})`;
+        } else {
+          badge.textContent = `🛠️ 관리자·제작 모드 · 방: ${currentRoomCode}`;
+        }
+
+        const activePeriod = getActivePeriodObj();
+        const activeThreshold = getActiveThresholdTime();
+        document.getElementById('thresholdDisplay').textContent = `${activePeriod.label} 기준: ${activeThreshold} 이후`;
+        updateClock();
+
+        populateGradeClassDropdowns();
+        enforceEntryScope();
+        renderQuickStudentDatalist();
+        renderDailyChecklist();
+        renderSummaryTable();
+        renderSetupPanel();
+      }
+
+      function evaluateArrivalRecord(arrivalTime, existingRec) {
+        const threshold = getActiveThresholdTime();
+        const prevReason = (existingRec && existingRec.reason) || '';
+        if (arrivalTime <= threshold) {
+          return {
+            recObj: { status: 'present', time: arrivalTime, delayMins: 0, reason: prevReason },
+            toastText: `정시 입실 처리되었습니다 (${arrivalTime})`
+          };
+        }
+
+        const delayMins = calcDelayMinutes(arrivalTime, threshold);
+        const skipLimit = getClassLateToSkipMinutes();
+        const isClassSlot = isRegularClassPeriod(selectedPeriodId);
+
+        if (isClassSlot && delayMins > skipLimit) {
+          return {
+            recObj: {
+              status: 'skip',
+              time: arrivalTime,
+              delayMins,
+              absentType: '미인정',
+              reason: prevReason
+            },
+            toastText: `${skipLimit}분 초과(+${delayMins}분)로 결과[미인정] 자동 전환 (${arrivalTime})`
+          };
+        }
+
+        const subType = (existingRec && existingRec.status === 'late' && existingRec.absentType)
+          ? existingRec.absentType
+          : '미인정';
+        return {
+          recObj: {
+            status: 'late',
+            time: arrivalTime,
+            delayMins,
+            absentType: subType,
+            reason: prevReason
+          },
+          toastText: `지각[${subType}] 처리되었습니다 (${arrivalTime} · +${delayMins}분)`
+        };
+      }
+
+      window._selectPeriod = function (periodId) {
+        selectedPeriodId = periodId;
+        renderAll();
+      };
+
+      window._checkInNow = function (studentId) {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[studentId];
+        if (existing && existing.status === 'present') {
+          deleteStudentPeriodRecord(dateStr, selectedPeriodId, studentId);
+          saveState();
+          renderAll();
+          showToast('입실 체크가 취소되었습니다.');
+          return;
+        }
+        const nowTime = getCurrentTimeStr();
+        const { recObj, toastText } = evaluateArrivalRecord(nowTime, existing);
+        setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, recObj);
+        saveState();
+        renderAll();
+        showToast(toastText);
+      };
+
+      window._saveInlineTime = function (studentId, rawVal) {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const trimmed = String(rawVal || '').trim();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[studentId];
+        if (!trimmed) {
+          deleteStudentPeriodRecord(dateStr, selectedPeriodId, studentId);
+          saveState();
+          renderAll();
+          showToast('입실 시각 기록이 해제되었습니다.');
+          return;
+        }
+        const threshold = getActiveThresholdTime();
+        const parsedTime = parseFlexibleTimeInput(trimmed, threshold);
+        if (!parsedTime) {
+          showToast('올바른 시각(085400) 또는 지연 분(+4)을 입력해 주세요.');
+          renderDailyChecklist();
+          return;
+        }
+        const { recObj, toastText } = evaluateArrivalRecord(parsedTime, existing);
+        setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, recObj);
+        saveState();
+        renderAll();
+        showToast(toastText);
+      };
+
+      window._markStatusType = function (studentId, targetStatus) {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[studentId];
+        const statusLabelMap = { late: '지각', early: '조퇴', skip: '결과' };
+        const label = statusLabelMap[targetStatus] || targetStatus;
+
+        if (existing && existing.status === targetStatus) {
+          deleteStudentPeriodRecord(dateStr, selectedPeriodId, studentId);
+          saveState();
+          renderAll();
+          showToast(`${label} 체크가 취소되었습니다.`);
+          return;
+        }
+
+        const prevReason = (existing && existing.reason) || '';
+        const defaultSubType = targetStatus === 'late' ? '미인정' : '질병';
+        const prevSubType = (existing && existing.absentType && !existing.absentType.endsWith('결'))
+          ? existing.absentType
+          : defaultSubType;
+        const timeStr = (targetStatus === 'late' || targetStatus === 'early') ? getCurrentTimeStr() : '';
+        setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, {
+          status: targetStatus,
+          time: timeStr,
+          absentType: prevSubType,
+          reason: prevReason
+        });
+        saveState();
+        renderAll();
+        showToast(targetStatus === 'late' ? '지각(미인정) 처리되었습니다.' : `${label} 처리되었습니다.`);
+      };
+
+      window._markAbsent = function (studentId) {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[studentId];
+        if (existing && existing.status === 'absent') {
+          deleteStudentPeriodRecord(dateStr, selectedPeriodId, studentId);
+          saveState();
+          renderAll();
+          showToast('결석 체크가 취소되었습니다.');
+          return;
+        }
+        const prevReason = (existing && existing.reason) || '';
+        setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, {
+          status: 'absent',
+          time: '',
+          absentType: '병결',
+          reason: prevReason
+        });
+        saveState();
+        renderAll();
+        showToast('결석으로 체크되었습니다.');
+      };
+
+      window._updateAbsentDetail = function (studentId, newType, newReason) {
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[studentId];
+        if (!existing) {
+          if (newReason !== null && String(newReason).trim() !== '') {
+            setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, {
+              status: 'present',
+              time: getCurrentTimeStr(),
+              reason: String(newReason).trim()
+            });
+            saveState();
+            renderAll();
+            showToast('사유와 함께 정시 입실로 기록되었습니다.');
+          }
+          return;
+        }
+        const updated = { ...existing };
+        if (newType !== null) updated.absentType = newType;
+        if (newReason !== null) updated.reason = String(newReason).trim();
+        setStudentPeriodRecord(dateStr, selectedPeriodId, studentId, updated);
+        saveState();
+        renderAll();
+      };
+
+      window._removePeriodSlot = function (index) {
+        const periods = getPeriodList();
+        if (index < 0 || index >= periods.length || periods[index].isHomeroom) return;
+        periods.splice(index, 1);
+        saveState();
+        renderAll();
+        showToast('교시 항목이 삭제되었습니다.');
+      };
+
+      window._removeTeacherPin = function (pin) {
+        delete appState.teacherPins[pin];
+        saveState();
+        renderAll();
+        showToast('교사 전용 PIN이 삭제되었습니다.');
+      };
+
+      window._deleteStudent = function (id) {
+        appState.students = appState.students.filter((s) => s.id !== id);
+        saveState();
+        renderAll();
+        showToast('학생이 명렬표에서 삭제되었습니다.');
+      };
+
+      window._restoreBackupVersion = function (backupId, isQuickUndo = false) {
+        const backups = Array.isArray(appState.backups) ? appState.backups : [];
+        const target = backups.find((b) => b.id === backupId);
+        if (!target || !target.payload) {
+          showToast('복원할 백업 데이터를 찾을 수 없습니다.');
+          return;
+        }
+
+        const p = target.payload;
+        appState.adminPin = typeof p.adminPin === 'string' ? p.adminPin : appState.adminPin;
+        appState.thresholdTime = p.thresholdTime || appState.thresholdTime;
+        appState.periodSchedule = Array.isArray(p.periodSchedule) && p.periodSchedule.length > 0
+          ? JSON.parse(JSON.stringify(p.periodSchedule))
+          : appState.periodSchedule;
+        appState.teacherPins = JSON.parse(JSON.stringify(p.teacherPins || {}));
+        appState.students = JSON.parse(JSON.stringify(p.students || []));
+        appState.records = JSON.parse(JSON.stringify(p.records || {}));
+
+        saveState();
+        renderAll();
+        showToast(isQuickUndo ? '방금 전 상태로 되돌렸습니다.' : `[${target.createdAt}] 백업 버전으로 복원되었습니다.`);
+      };
+
+      window._deleteBackupVersion = function (backupId) {
+        appState.backups = (appState.backups || []).filter((b) => b.id !== backupId);
+        saveState();
+        renderSetupPanel();
+        showToast('백업 버전이 삭제되었습니다.');
+      };
+
+      function syncEntryModeUI(mode) {
+        appState.entryMode = mode;
+        document.getElementById('selectAdminModeBtn').classList.toggle('btn-primary', mode === 'admin');
+        document.getElementById('selectTeacherModeBtn').classList.toggle('btn-primary', mode === 'teacher');
+        document.getElementById('adminPinBox').style.display = mode === 'admin' ? 'block' : 'none';
+        document.getElementById('teacherPinBox').style.display = mode === 'teacher' ? 'block' : 'none';
+      }
+
+      function handleQuickManualCheckIn() {
+        const stuRaw = document.getElementById('quickStudentInput').value.trim();
+        const timeRaw = document.getElementById('quickTimeInput').value.trim();
+        if (!stuRaw) {
+          showToast('학번 또는 학생 이름을 입력해 주세요.');
+          document.getElementById('quickStudentInput').focus();
+          return;
+        }
+
+        const scopeStudents = appState.students.filter((stu) =>
+          matchesGradeClassFilter(stu, selectedGrade, selectedClass)
+        );
+        const queryLower = stuRaw.toLowerCase();
+
+        let matched = scopeStudents.filter(
+          (stu) =>
+            `${stu.no} ${stu.name}`.toLowerCase() === queryLower ||
+            stu.no.toLowerCase() === queryLower ||
+            stu.name.toLowerCase() === queryLower
+        );
+
+        if (matched.length === 0) {
+          matched = scopeStudents.filter(
+            (stu) =>
+              stu.no.toLowerCase().includes(queryLower) ||
+              stu.name.toLowerCase().includes(queryLower)
+          );
+        }
+
+        if (matched.length === 0) {
+          showToast(`일치하는 학생을 찾을 수 없습니다: "${stuRaw}"`);
+          return;
+        }
+
+        if (matched.length > 1) {
+          const exactNo = matched.find((s) => s.no.toLowerCase() === queryLower);
+          if (exactNo) {
+            matched = [exactNo];
+          } else {
+            showToast(`동명이인/다수 검색됨(${matched.map((s) => `${s.no} ${s.name}`).join(', ')}). 학번으로 입력해 주세요.`);
+            return;
+          }
+        }
+
+        const targetStudent = matched[0];
+        const threshold = getActiveThresholdTime();
+        let finalTime = getCurrentTimeStr();
+        if (timeRaw) {
+          const parsed = parseFlexibleTimeInput(timeRaw, threshold);
+          if (!parsed) {
+            showToast('입실 시각(085400) 또는 늦은 분(+4) 형식이 올바르지 않습니다.');
+            document.getElementById('quickTimeInput').focus();
+            return;
+          }
+          finalTime = parsed;
+        }
+
+        const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+        const existing = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId)[targetStudent.id];
+        const { recObj, toastText } = evaluateArrivalRecord(finalTime, existing);
+        setStudentPeriodRecord(dateStr, selectedPeriodId, targetStudent.id, recObj);
+        saveState();
+        renderAll();
+
+        document.getElementById('quickStudentInput').value = '';
+        document.getElementById('quickTimeInput').value = '';
+        document.getElementById('quickStudentInput').focus();
+        showToast(`${targetStudent.no} ${targetStudent.name} · ${toastText}`);
+      }
+
+      function parseBulkStudentLine(line) {
+        const cleaned = line.replace(/\t+/g, ' ').replace(/,/g, ' ').trim();
+        if (!cleaned) return null;
+
+        let match = cleaned.match(/^(\d+)\s*학년\s*(\d+)\s*반\s*(\d+)\s*번?\s+(.+)$/);
+        if (match) {
+          return { no: formatStandardStudentNo(match[1], match[2], match[3]), name: match[4].trim() };
+        }
+
+        match = cleaned.match(/^(\d+)\s*[-/.]\s*(\d+)\s*[-/.]\s*(\d+)\s+(.+)$/);
+        if (match) {
+          return { no: formatStandardStudentNo(match[1], match[2], match[3]), name: match[4].trim() };
+        }
+
+        match = cleaned.match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);
+        if (match) {
+          return { no: formatStandardStudentNo(match[1], match[2], match[3]), name: match[4].trim() };
+        }
+
+        match = cleaned.match(/^(\d{4,5})\s+(.+)$/);
+        if (match) {
+          return { no: match[1].trim(), name: match[2].trim() };
+        }
+
+        match = cleaned.match(/^([^\d\s]+(?:\s+[^\d\s]+)*)\s+(\d{4,5})$/);
+        if (match) {
+          return { no: match[2].trim(), name: match[1].trim() };
+        }
+
+        match = cleaned.match(/^([^\d\s]+(?:\s+[^\d\s]+)*)\s+(\d+)\s*[-/. ]\s*(\d+)\s*[-/. ]\s*(\d+)$/);
+        if (match) {
+          return { no: formatStandardStudentNo(match[2], match[3], match[4]), name: match[1].trim() };
+        }
+
+        return null;
+      }
+
+      function bindDualDateInput(textId, pickerId, onValidChange) {
+        const textEl = document.getElementById(textId);
+        const pickerEl = document.getElementById(pickerId);
+
+        textEl.addEventListener('input', () => {
+          const digits = textEl.value.replace(/\D/g, '').slice(0, 8);
+          if (digits.length > 6) {
+            textEl.value = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+          } else if (digits.length > 4) {
+            textEl.value = `${digits.slice(0, 4)}-${digits.slice(4)}`;
+          }
+          const normalized = normalizeDateInput(textEl.value);
+          if (normalized) {
+            pickerEl.value = normalized;
+            onValidChange();
+          }
+        });
+
+        textEl.addEventListener('blur', () => {
+          const normalized = normalizeDateInput(textEl.value);
+          if (normalized) {
+            textEl.value = normalized;
+            pickerEl.value = normalized;
+            onValidChange();
+          } else if (pickerEl.value) {
+            textEl.value = pickerEl.value;
+          }
+        });
+
+        pickerEl.addEventListener('change', () => {
+          if (pickerEl.value) {
+            textEl.value = pickerEl.value;
+            onValidChange();
+          }
         });
       }
 
-      const cfg = loadFirebaseConfig();
-      document.getElementById("fbApiKey").value = cfg.apiKey || "";
-      document.getElementById("fbAuthDomain").value = cfg.authDomain || "";
-      document.getElementById("fbProjectId").value = cfg.projectId || "";
-      document.getElementById("fbStorageBucket").value = cfg.storageBucket || "";
-      document.getElementById("fbMessagingSenderId").value = cfg.messagingSenderId || "";
-      document.getElementById("fbAppId").value = cfg.appId || "";
-    }
+      function bindEvents() {
+        document.getElementById('toggleThemeBtn').addEventListener('click', () => {
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const currentlyDark = uiPrefs.theme === 'dark' || (uiPrefs.theme === 'auto' && prefersDark);
+          uiPrefs.theme = currentlyDark ? 'light' : 'dark';
+          applyUiPreferences();
+          saveUiPreferences();
+        });
 
-    function renderAll() {
-      renderTopbar();
-      renderDaily();
-      renderStats();
-      renderSetup();
-    }
+        document.getElementById('toggleFontSizeBtn').addEventListener('click', () => {
+          uiPrefs.largeText = !uiPrefs.largeText;
+          applyUiPreferences();
+          saveUiPreferences();
+          showToast(uiPrefs.largeText ? '큰 글씨 모드가 켜졌습니다.' : '기본 글씨 크기로 전환되었습니다.');
+        });
 
-    async function handleCopyReport(onlyUnexcused) {
-      const pObj = appState.periods.find((p) => p.id === appState.periodId) || appState.periods[0];
-      const lines = [`[${appState.date} ${pObj.label} ${onlyUnexcused ? "미인정 출결 명단" : "전체 출결현황"}]`];
-      let n = 0;
-      appState.students.forEach((s) => {
-        const rec = getEffectiveStudentRecord(appState.date, appState.periodId, s.id);
-        if (!rec || rec.status === "정시입실") return;
-        if (onlyUnexcused && rec.category !== "미인정") return;
-        n++;
-        const minTxt = rec.lateMin ? ` (+${rec.lateMin}분)` : "";
-        const rTxt = rec.reason ? ` - ${rec.reason}` : "";
-        lines.push(`${n}. ${s.code} ${s.name} : ${rec.status}[${rec.category}]${minTxt}${rTxt}`);
-      });
-      if (n === 0) lines.push("해당 학생 없음");
-      const text = lines.join("\n");
-      const pre = document.getElementById("copyPreview");
-      pre.textContent = text;
-      pre.classList.remove("hidden");
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(onlyUnexcused ? "미인정 명단이 복사되었습니다." : "전체 출결현황이 복사되었습니다.");
-      } catch (_) {
-        showToast("미리보기 창에서 복사해 주세요.");
+        document.getElementById('selectAdminModeBtn').addEventListener('click', () => {
+          syncEntryModeUI('admin');
+          document.getElementById('entryErrorMsg').textContent = '';
+        });
+
+        document.getElementById('selectTeacherModeBtn').addEventListener('click', () => {
+          syncEntryModeUI('teacher');
+          document.getElementById('entryErrorMsg').textContent = '';
+        });
+
+        document.getElementById('enterAppBtn').addEventListener('click', async () => {
+          const rawRoom = document.getElementById('entryRoomInput').value.trim();
+          const errEl = document.getElementById('entryErrorMsg');
+          const chosenMode = appState.entryMode;
+
+          if (!rawRoom) {
+            errEl.textContent = '공유 방 코드를 입력해 주세요.';
+            return;
+          }
+
+          const cleanRoom = sanitizeRoomCode(rawRoom);
+
+          if (chosenMode === 'teacher') {
+            if (!doesRoomExistInStorage(cleanRoom)) {
+              errEl.textContent = `방 코드("${cleanRoom}")를 찾을 수 없습니다. 관리자가 먼저 개설한 방 코드를 정확히 입력해 주세요.`;
+              return;
+            }
+            loadRoomState(cleanRoom, 'teacher');
+
+            const enteredTPin = document.getElementById('teacherPinInput').value.trim();
+            const pinMap = appState.teacherPins || {};
+            if (Object.keys(pinMap).length === 0) {
+              errEl.textContent = '이 방에는 등록된 교사 전용 PIN이 없습니다. 관리자에게 PIN 발급을 요청해 주세요.';
+              return;
+            }
+            if (!enteredTPin || !pinMap[enteredTPin]) {
+              errEl.textContent = '등록된 교사 전용 PIN 번호와 일치하지 않습니다. 다시 확인해 주세요.';
+              return;
+            }
+            const assigned = pinMap[enteredTPin];
+            teacherAssignedGrade = assigned.grade === 'all' ? 'all' : String(assigned.grade || '3');
+            teacherAssignedClass = assigned.classNo === 'all' ? 'all' : (normalizeClassNumber(assigned.classNo) || '1');
+            selectedGrade = teacherAssignedGrade;
+            selectedClass = teacherAssignedClass;
+          } else {
+            loadRoomState(cleanRoom, 'admin');
+            const enteredAdminPin = document.getElementById('adminPinInput').value.trim();
+            if (appState.adminPin && enteredAdminPin !== appState.adminPin) {
+              errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
+              return;
+            }
+            teacherAssignedGrade = 'all';
+            teacherAssignedClass = 'all';
+            selectedGrade = 'all';
+            selectedClass = 'all';
+          }
+
+          saveState();
+          if (typeof window.connectFirebaseRoom === 'function') {
+            await window.connectFirebaseRoom(cleanRoom, window.__applyRemoteFirebaseState);
+          }
+          errEl.textContent = '';
+          document.getElementById('entryOverlay').classList.remove('show');
+          selectedPeriodId = detectCurrentPeriodId();
+          switchTab('daily');
+          renderAll();
+          const welcomeTarget = chosenMode === 'teacher'
+            ? (teacherAssignedGrade === 'all'
+                ? '교과 교사(전 학년·반) 모드로 입장했습니다.'
+                : `${selectedGrade}학년 ${selectedClass}반 담임 모드로 입장했습니다.`)
+            : `관리자·제작 모드(${currentRoomCode})로 입장했습니다.`;
+          showToast(welcomeTarget);
+        });
+
+        document.getElementById('switchRoleBtn').addEventListener('click', () => {
+          document.getElementById('entryRoomInput').value = currentRoomCode;
+          document.getElementById('adminPinInput').value = '';
+          document.getElementById('teacherPinInput').value = '';
+          document.getElementById('entryErrorMsg').textContent = '';
+          syncEntryModeUI(appState.entryMode);
+          document.getElementById('entryOverlay').classList.add('show');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!btn.disabled) switchTab(btn.dataset.tab);
+          });
+        });
+
+        bindDualDateInput('dailyDateInput', 'dailyDatePickerHelper', renderDailyChecklist);
+        bindDualDateInput('summaryStartDate', 'summaryStartPickerHelper', renderSummaryTable);
+        bindDualDateInput('summaryEndDate', 'summaryEndPickerHelper', renderSummaryTable);
+
+        document.getElementById('autoCurrentPeriodBtn').addEventListener('click', () => {
+          selectedPeriodId = detectCurrentPeriodId();
+          renderAll();
+          showToast(`현재 시각 기준 [${getActivePeriodObj().label}]로 전환했습니다.`);
+        });
+
+        document.getElementById('gradeFilterSelect').addEventListener('change', (e) => {
+          selectedGrade = e.target.value;
+          renderQuickStudentDatalist();
+          renderDailyChecklist();
+        });
+        document.getElementById('classFilterSelect').addEventListener('change', (e) => {
+          selectedClass = e.target.value;
+          renderQuickStudentDatalist();
+          renderDailyChecklist();
+        });
+        document.getElementById('searchStudentInput').addEventListener('input', renderDailyChecklist);
+        document.getElementById('unmarkedOnlyCheckbox').addEventListener('change', renderDailyChecklist);
+
+        document.getElementById('quickCheckInSubmitBtn').addEventListener('click', handleQuickManualCheckIn);
+        document.getElementById('quickStudentInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleQuickManualCheckIn();
+          }
+        });
+        document.getElementById('quickTimeInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleQuickManualCheckIn();
+          }
+        });
+
+        document.getElementById('copyDailyReportBtn').addEventListener('click', () => {
+          updateDailyReportText(true, 'all_status');
+        });
+        document.getElementById('copyUnexcusedReportBtn').addEventListener('click', () => {
+          updateDailyReportText(true, 'unexcused_only');
+        });
+        document.getElementById('dailyReportTypeSelect').addEventListener('change', () => {
+          updateDailyReportText(true);
+        });
+        document.getElementById('dailyReportScopeSelect').addEventListener('change', () => {
+          updateDailyReportText(true);
+        });
+        document.getElementById('copyReportTextareaBtn').addEventListener('click', () => {
+          updateDailyReportText(true);
+        });
+        document.getElementById('closeReportBoxBtn').addEventListener('click', () => {
+          document.getElementById('dailyReportCopyBox').style.display = 'none';
+        });
+
+        document.getElementById('markAllPresentBtn').addEventListener('click', () => {
+          const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+          const threshold = getActiveThresholdTime();
+          const effectiveMap = getDayPeriodRecordsMap(dateStr, selectedPeriodId);
+          let count = 0;
+
+          appState.students
+            .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
+            .forEach((stu) => {
+              if (!effectiveMap[stu.id]) {
+                setStudentPeriodRecord(dateStr, selectedPeriodId, stu.id, { status: 'present', time: threshold, reason: '' });
+                count++;
+              }
+            });
+
+          saveState();
+          renderAll();
+          showToast(`${getActivePeriodObj().label} 미체크 학생 ${count}명을 정시 입실 처리했습니다.`);
+        });
+
+        const resetTodayBtn = document.getElementById('resetTodayRecordsBtn');
+        resetTodayBtn.addEventListener('click', () => {
+          const dateStr = normalizeDateInput(document.getElementById('dailyDateInput').value) || getTodayStr();
+          const activePeriod = getActivePeriodObj();
+          const dayMap = getRawDayPeriodRecordsMap(dateStr, selectedPeriodId);
+          const targetStudents = appState.students.filter((stu) =>
+            matchesGradeClassFilter(stu, selectedGrade, selectedClass)
+          );
+          const hasAnyRecord = targetStudents.some((stu) => Boolean(dayMap[stu.id])) ||
+            (selectedGrade === 'all' && selectedClass === 'all' && Object.keys(dayMap).length > 0);
+
+          if (!hasAnyRecord) {
+            showToast(`초기화할 ${activePeriod.label} 기록이 없습니다.`);
+            return;
+          }
+
+          if (!resetTodayBtn.dataset.pending) {
+            resetTodayBtn.dataset.pending = '1';
+            resetTodayBtn.textContent = '⚠️ 한 번 더 누르면 초기화';
+            clearTimeout(resetTodayBtn._timer);
+            resetTodayBtn._timer = setTimeout(() => {
+              delete resetTodayBtn.dataset.pending;
+              resetTodayBtn.textContent = `${getActivePeriodObj().label} 기록 초기화`;
+            }, 3000);
+            return;
+          }
+
+          clearTimeout(resetTodayBtn._timer);
+          delete resetTodayBtn.dataset.pending;
+          resetTodayBtn.textContent = `${activePeriod.label} 기록 초기화`;
+
+          const backupId = createBackupSnapshot(`${dateStr} ${activePeriod.label} 기록 초기화 직전`);
+
+          if (selectedGrade === 'all' && selectedClass === 'all') {
+            if (appState.records[dateStr]) {
+              if (selectedPeriodId === 'morning') {
+                Object.keys(appState.records[dateStr]).forEach((k) => {
+                  const v = appState.records[dateStr][k];
+                  if (v && typeof v === 'object' && 'status' in v) delete appState.records[dateStr][k];
+                });
+              }
+              delete appState.records[dateStr][selectedPeriodId];
+            }
+          } else {
+            targetStudents.forEach((stu) => deleteStudentPeriodRecord(dateStr, selectedPeriodId, stu.id));
+          }
+
+          saveState();
+          renderAll();
+          showToast(`${dateStr} ${activePeriod.label} 기록이 초기화되었습니다.`, backupId);
+        });
+
+        document.getElementById('summaryGradeSelect').addEventListener('change', renderSummaryTable);
+        document.getElementById('summaryClassSelect').addEventListener('change', renderSummaryTable);
+        document.getElementById('summaryPeriodFilterSelect').addEventListener('change', renderSummaryTable);
+        document.getElementById('summaryStatusFilterSelect').addEventListener('change', renderSummaryTable);
+        document.getElementById('summarySearchInput').addEventListener('input', renderSummaryTable);
+
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          const rows = [['학번', '이름', '정시입실', '조회지각', '교시지각(생활지도)', '조퇴', '결과(나이스)', '결석', '지각·조퇴·결과·결석 상세']];
+          document.querySelectorAll('#summaryTableBody tr').forEach((tr) => {
+            const cols = Array.from(tr.querySelectorAll('td')).map((td) => `"${td.textContent.trim().replace(/"/g, '""')}"`);
+            if (cols.length === 9) rows.push(cols);
+          });
+          const csvContent = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `학급지각통계_${currentRoomCode}_${getTodayStr()}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('saveGeneralSettingsBtn').addEventListener('click', () => {
+          const rawThreshold = document.getElementById('thresholdTimeInput').value.trim();
+          const parsedThreshold = parseFlexibleTimeInput(rawThreshold);
+          if (!parsedThreshold) {
+            showToast('올바른 기준 시각을 입력해 주세요. (예: 083000 또는 08:30:00)');
+            document.getElementById('thresholdTimeInput').focus();
+            return;
+          }
+          appState.thresholdTime = parsedThreshold;
+          const morningItem = getPeriodList().find((p) => p.id === 'morning');
+          if (morningItem) morningItem.time = parsedThreshold;
+          appState.adminPin = document.getElementById('setupAdminPinInput').value.trim();
+
+          const skipMinsVal = parseInt(document.getElementById('classLateToSkipMinsInput')?.value, 10);
+          if (!Number.isNaN(skipMinsVal) && skipMinsVal >= 1 && skipMinsVal <= 50) {
+            appState.classLateToSkipMinutes = skipMinsVal;
+          }
+          const habitualVal = parseInt(document.getElementById('weeklyHabitualThresholdInput')?.value, 10);
+          if (!Number.isNaN(habitualVal) && habitualVal >= 1 && habitualVal <= 35) {
+            appState.weeklyHabitualLateThreshold = habitualVal;
+          }
+
+          saveState();
+          renderAll();
+          showToast(`기준 시각(${parsedThreshold}) 및 교시 지각·결과 기준 설정이 저장되었습니다.`);
+        });
+
+        document.getElementById('addPeriodSlotBtn').addEventListener('click', () => {
+          const periods = getPeriodList();
+          const regularCount = periods.filter((p) => !p.isHomeroom).length;
+          const nextNum = regularCount + 1;
+          const closingIdx = periods.findIndex((p) => p.id === 'closing');
+          const newSlot = {
+            id: `p_${Date.now()}`,
+            label: `${nextNum}교시`,
+            time: '16:00:00'
+          };
+          if (closingIdx >= 0) {
+            periods.splice(closingIdx, 0, newSlot);
+          } else {
+            periods.push(newSlot);
+          }
+          saveState();
+          renderAll();
+          showToast(`${nextNum}교시가 추가되었습니다.`);
+        });
+
+        document.getElementById('savePeriodScheduleBtn').addEventListener('click', () => {
+          const periods = getPeriodList();
+          const inputs = document.querySelectorAll('.schedule-item-time');
+          for (let i = 0; i < inputs.length; i++) {
+            const inp = inputs[i];
+            const pid = inp.dataset.periodId;
+            const parsed = parseFlexibleTimeInput(inp.value.trim());
+            if (!parsed) {
+              showToast('올바른 교시 시각을 입력해 주세요. (예: 085000)');
+              inp.focus();
+              return;
+            }
+            const target = periods.find((p) => p.id === pid);
+            if (target) target.time = parsed;
+            if (pid === 'morning') appState.thresholdTime = parsed;
+          }
+          saveState();
+          renderAll();
+          showToast('조종례 및 교시별 기준 시간표가 저장되었습니다.');
+        });
+
+        document.getElementById('addTeacherPinBtn').addEventListener('click', () => {
+          const grade = document.getElementById('tPinGradeSelect').value;
+          const classNo = grade === 'all'
+            ? 'all'
+            : normalizeClassNumber(document.getElementById('tPinClassSelect').value);
+          const pin = document.getElementById('tPinCodeInput').value.trim();
+          if (!pin) {
+            showToast('전용 PIN 번호를 입력해 주세요.');
+            return;
+          }
+          appState.teacherPins[pin] = { grade, classNo };
+          document.getElementById('tPinCodeInput').value = '';
+          saveState();
+          renderAll();
+          const msg = grade === 'all'
+            ? `교과 교사용 전체 PIN(${pin})이 등록되었습니다.`
+            : `${grade}학년 ${classNo === 'all' ? '전체 반' : classNo + '반'} 전용 PIN(${pin})이 등록되었습니다.`;
+          showToast(msg);
+        });
+
+        document.getElementById('importRosterBtn').addEventListener('click', () => {
+          const text = document.getElementById('bulkRosterTextarea').value.trim();
+          if (!text) {
+            showToast('등록할 명렬표를 입력해 주세요.');
+            return;
+          }
+          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          let added = 0;
+          let updated = 0;
+          let invalidLines = 0;
+
+          lines.forEach((line) => {
+            const parsed = parseBulkStudentLine(line);
+            if (!parsed || !parsed.no || !parsed.name) {
+              invalidLines++;
+              return;
+            }
+            const existing = appState.students.find((s) => s.no === parsed.no);
+            if (existing) {
+              existing.name = parsed.name;
+              updated++;
+            } else {
+              appState.students.push({
+                id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                no: parsed.no,
+                name: parsed.name
+              });
+              added++;
+            }
+          });
+
+          if (added === 0 && updated === 0) {
+            showToast('인식된 학생이 없습니다. "10101 홍길동" 또는 "1 1 1 홍길동" 형식으로 입력해 주세요.');
+            return;
+          }
+
+          document.getElementById('bulkRosterTextarea').value = '';
+          saveState();
+          renderAll();
+          const warnMsg = invalidLines > 0 ? ` (형식 오류 ${invalidLines}줄 제외)` : '';
+          const resultSummary = `✅ 명렬표 반영 완료: 신규 ${added}명 추가, 수정 ${updated}명 (전체 ${appState.students.length}명)${warnMsg}`;
+          const feedbackEl = document.getElementById('importRosterFeedback');
+          if (feedbackEl) {
+            feedbackEl.style.color = 'var(--success)';
+            feedbackEl.textContent = resultSummary;
+          }
+          showToast(resultSummary);
+        });
+
+        const clearAllBtn = document.getElementById('clearAllStudentsBtn');
+        clearAllBtn.addEventListener('click', () => {
+          if (appState.students.length === 0) {
+            showToast('삭제할 학생 명단이 없습니다.');
+            return;
+          }
+          if (!clearAllBtn.dataset.pending) {
+            clearAllBtn.dataset.pending = '1';
+            clearAllBtn.textContent = '⚠️ 한 번 더 누르면 전체 삭제';
+            clearTimeout(clearAllBtn._timer);
+            clearAllBtn._timer = setTimeout(() => {
+              delete clearAllBtn.dataset.pending;
+              clearAllBtn.textContent = '전체 명단 초기화';
+            }, 3000);
+            return;
+          }
+          clearTimeout(clearAllBtn._timer);
+          delete clearAllBtn.dataset.pending;
+          clearAllBtn.textContent = '전체 명단 초기화';
+
+          const backupId = createBackupSnapshot('전체 학생 명단 초기화 직전');
+          appState.students = [];
+          saveState();
+          renderAll();
+          showToast('전체 학생 명렬표가 초기화되었습니다.', backupId);
+        });
       }
-    }
 
-    // 탭 전환
-    document.getElementById("tabDailyBtn").onclick = () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
-      document.getElementById("tabDailyBtn").classList.add("active");
-      document.getElementById("panelDaily").classList.remove("hidden");
-      document.getElementById("panelStats").classList.add("hidden");
-      document.getElementById("panelSetup").classList.add("hidden");
-    };
-    document.getElementById("tabStatsBtn").onclick = () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
-      document.getElementById("tabStatsBtn").classList.add("active");
-      document.getElementById("panelDaily").classList.add("hidden");
-      document.getElementById("panelStats").classList.remove("hidden");
-      document.getElementById("panelSetup").classList.add("hidden");
-      renderStats();
-    };
-    document.getElementById("tabSetupBtn").onclick = () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
-      document.getElementById("tabSetupBtn").classList.add("active");
-      document.getElementById("panelDaily").classList.add("hidden");
-      document.getElementById("panelStats").classList.add("hidden");
-      document.getElementById("panelSetup").classList.remove("hidden");
-      renderSetup();
-    };
+      window.addEventListener('DOMContentLoaded', () => {
+        loadUiPreferences();
+        loadState();
 
-    // 방·권한 팝업
-    document.getElementById("openAccessBtn").onclick = () => {
-      document.getElementById("accessRoomInput").value = appState.roomCode || "기본방";
-      document.getElementById("accessRoleSelect").value = appState.role || "admin";
-      document.getElementById("accessPinInput").value = "";
-      document.getElementById("accessBox").classList.remove("hidden");
-    };
-    document.getElementById("closeAccessBtn").onclick = () => {
-      document.getElementById("accessBox").classList.add("hidden");
-    };
-    document.getElementById("saveAccessBtn").onclick = async () => {
-      const enteredPin = document.getElementById("accessPinInput").value.trim();
-      if (appState.pin && enteredPin !== appState.pin) {
-        alert("PIN 번호가 일치하지 않습니다.");
-        return;
-      }
-      appState.roomCode = (document.getElementById("accessRoomInput").value || "기본방").trim();
-      appState.role = document.getElementById("accessRoleSelect").value;
-      saveAppState(true);
-      await initFirebase(loadFirebaseConfig());
-      renderAll();
-      document.getElementById("accessBox").classList.add("hidden");
-      showToast(`'${appState.roomCode}' 방에 연결되었습니다.`);
-    };
+        const today = getTodayStr();
+        const firstDayOfMonth = today.slice(0, 8) + '01';
+        document.getElementById('dailyDateInput').value = today;
+        document.getElementById('dailyDatePickerHelper').value = today;
+        document.getElementById('summaryStartDate').value = firstDayOfMonth;
+        document.getElementById('summaryStartPickerHelper').value = firstDayOfMonth;
+        document.getElementById('summaryEndDate').value = today;
+        document.getElementById('summaryEndPickerHelper').value = today;
+        document.getElementById('entryRoomInput').value = currentRoomCode;
 
-    // 테마·글씨·날짜
-    document.getElementById("themeToggleBtn").onclick = () => {
-      appState.dark = !appState.dark;
-      saveAppState(false);
-      renderTopbar();
-    };
-    document.getElementById("fontSizeToggleBtn").onclick = () => {
-      appState.largeText = !appState.largeText;
-      saveAppState(false);
-      renderTopbar();
-    };
-    document.getElementById("applyDateBtn").onclick = () => {
-      const val = document.getElementById("dateInput").value.trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-        appState.date = val;
-        saveAppState(false);
-        renderDaily();
-      } else {
-        alert("날짜 형식을 2026-11-30 형태로 입력해 주세요.");
-      }
-    };
+        syncEntryModeUI(appState.entryMode);
+        bindEvents();
+        updateClock();
+        setInterval(updateClock, 1000);
+        renderAll();
 
-    // 일일 조작
-    document.getElementById("searchInput").oninput = renderDaily;
-    document.getElementById("onlyUncheckedChk").onchange = renderDaily;
-    document.getElementById("markAllOnTimeBtn").onclick = () => {
-      appState.students.forEach((s) => {
-        if (!getEffectiveStudentRecord(appState.date, appState.periodId, s.id)) {
-          recordStudentStatus(s.id, "정시입실");
+        if (typeof window.connectFirebaseRoom === 'function') {
+          window.connectFirebaseRoom(currentRoomCode, window.__applyRemoteFirebaseState);
         }
       });
-      showToast("미체크 인원을 정시입실로 처리했습니다.");
-    };
-    document.getElementById("copyAllStatusBtn").onclick = () => handleCopyReport(false);
-    document.getElementById("copyUnexcusedBtn").onclick = () => handleCopyReport(true);
-
-    document.getElementById("resetPeriodBtn").onclick = () => {
-      if (!confirm("현재 교시 출결 기록을 초기화할까요? (백업이 자동 저장됩니다)")) return;
-      pushBackup("교시 초기화");
-      if (appState.records[appState.date]) delete appState.records[appState.date][appState.periodId];
-      saveAppState(true);
-      renderAll();
-      showToast("초기화 완료 (백업 저장됨)");
-    };
-
-    document.getElementById("quickTimeApplyBtn").onclick = () => {
-      const raw = (document.getElementById("quickTimeInput").value || "").trim();
-      if (!raw) return;
-      const parts = raw.split(/\s+/);
-      const target = appState.students.find((s) => s.name.includes(parts[0]) || String(s.code) === parts[0]);
-      if (!target) {
-        alert("일치하는 학생을 찾지 못했습니다.");
-        return;
-      }
-      const token = parts[1] || "";
-      if (/^[+]?\d{1,3}$/.test(token)) {
-        const mins = parseInt(token.replace("+", ""), 10);
-        recordStudentStatus(target.id, "지각", { category: "미인정", lateMin: mins });
-      } else if (/^\d{4}$/.test(token)) {
-        const formatted = `${token.slice(0, 2)}:${token.slice(2, 4)}`;
-        recordStudentStatus(target.id, "정시입실", { timeStr: formatted });
-      } else {
-        recordStudentStatus(target.id, "정시입실");
-      }
-      document.getElementById("quickTimeInput").value = "";
-    };
-
-    // 기초 작업 저장
-    document.getElementById("saveRosterBtn").onclick = () => {
-      const parsed = parseRosterLines(document.getElementById("rosterInput").value);
-      if (!parsed.length) {
-        alert("명렬표 내용을 입력해 주세요.");
-        return;
-      }
-      const prevIds = new Set(appState.students.map((s) => s.id));
-      const added = parsed.filter((s) => !prevIds.has(s.id)).length;
-      const modified = Math.max(0, parsed.length - added);
-      pushBackup("명렬표 업데이트");
-      appState.students = parsed;
-      saveAppState(true);
-      renderAll();
-      const badge = document.getElementById("rosterResultBadge");
-      badge.textContent = `✅ 명렬표 반영 완료: 신규 ${added}명 · 수정 ${modified}명 (총 ${parsed.length}명)`;
-      badge.classList.remove("hidden");
-    };
-
-    document.getElementById("saveSetupBtn").onclick = async () => {
-      appState.roomCode = (document.getElementById("setupRoomInput").value || "기본방").trim();
-      appState.resultThresholdMin = Math.max(1, parseInt(document.getElementById("setupLateToResultMin").value, 10) || 15);
-      appState.weeklyWarnCount = Math.max(1, parseInt(document.getElementById("setupWeeklyWarnCount").value, 10) || 5);
-      appState.pin = document.getElementById("setupPinInput").value.trim();
-      saveAppState(true);
-      await initFirebase(loadFirebaseConfig());
-      renderAll();
-      showToast("설정이 저장되었습니다.");
-    };
-
-    document.getElementById("resetAllDataBtn").onclick = () => {
-      if (!confirm("모든 명렬표와 출결 기록을 초기화할까요? (백업이 자동 저장됩니다)")) return;
-      pushBackup("전체 데이터 초기화");
-      appState.students = [];
-      appState.records = {};
-      saveAppState(true);
-      renderAll();
-      showToast("전체 데이터가 초기화되었습니다.");
-    };
-
-    document.getElementById("saveFbConfigBtn").onclick = async () => {
-      const cfg = {
-        apiKey: document.getElementById("fbApiKey").value.trim(),
-        authDomain: document.getElementById("fbAuthDomain").value.trim(),
-        projectId: document.getElementById("fbProjectId").value.trim(),
-        storageBucket: document.getElementById("fbStorageBucket").value.trim(),
-        messagingSenderId: document.getElementById("fbMessagingSenderId").value.trim(),
-        appId: document.getElementById("fbAppId").value.trim()
-      };
-      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(cfg));
-      const ok = await initFirebase(cfg);
-      saveAppState(true);
-      const msgEl = document.getElementById("fbActionMsg");
-      msgEl.textContent = ok ? "✅ Firebase 설정 저장 및 실시간 연결 완료!" : "⚠️ apiKey와 projectId를 확인해 주세요.";
-      msgEl.style.color = ok ? "#059669" : "#dc2626";
-    };
-
-    document.getElementById("testFbConfigBtn").onclick = async () => {
-      const msgEl = document.getElementById("fbActionMsg");
-      try {
-        await initFirebase(loadFirebaseConfig());
-        saveAppState(true);
-        const room = (appState.roomCode || "기본방").trim();
-        const snap = await getDoc(doc(firestoreDb, "attendanceRooms", room));
-        msgEl.textContent = snap.exists() ? `✅ Firestore 연동 정상 (${room} 방)` : "⚠️ 문서 확인 필요";
-        msgEl.style.color = "#059669";
-      } catch (e) {
-        msgEl.textContent = "❌ 연동 실패: " + e.message;
-        msgEl.style.color = "#dc2626";
-      }
-    };
-
-    document.getElementById("exportCsvBtn").onclick = () => {
-      const header = ["학생", "조회지각", "조퇴", "결과", "결석", "교시지각(누적/분)", "상세내역"];
-      const rows = [header];
-      document.querySelectorAll("#statsBody tr").forEach((tr) => {
-        const cols = Array.from(tr.querySelectorAll("td")).map((td) => `"${td.textContent.replace(/"/g, '""')}"`);
-        rows.push(cols);
-      });
-      const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `출결통계_${appState.date}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    setInterval(() => {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      const clockEl = document.getElementById("clockBadge");
-      clockEl.textContent = `${hh}:${mm}:${ss}`;
-
-      const curPeriod = appState.periods.find((p) => p.id === appState.periodId);
-      if (curPeriod && curPeriod.isClass) {
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-        clockEl.classList.toggle("late-alert", nowMin > timeToMinutes(curPeriod.start));
-      } else {
-        clockEl.classList.remove("late-alert");
-      }
-    }, 1000);
-
-    loadAppState();
-    renderAll();
-    initFirebase(loadFirebaseConfig());
+    })();
   </script>
 </body>
 </html>
