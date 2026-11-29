@@ -1178,7 +1178,7 @@
         <!-- 빠른 수기 입실 입력 바 (학번 또는 이름 + 입실 시각/지연 분) -->
         <div class="quick-manual-bar">
           <span class="quick-manual-label">⚡ 빠른 수기 입실:</span>
-          <input type="text" id="quickStudentInput" list="quickStudentDatalist" placeholder="학번(30101) 또는 이름 입력" style="width: 245px; max-width: 100%;" autocomplete="off" />
+          <input type="text" id="quickStudentInput" list="quickStudentDatalist" placeholder="학번(10101) 또는 이름 입력" style="width: 245px; max-width: 100%;" autocomplete="off" />
           <datalist id="quickStudentDatalist"></datalist>
           <input type="text" id="quickTimeInput" placeholder="입실 시각(085400) 또는 +4 (늦은 분)" maxlength="8" style="width: 295px; max-width: 100%; font-variant-numeric: tabular-nums;" />
           <button type="button" id="quickCheckInSubmitBtn" class="btn btn-primary btn-sm">입실 기록</button>
@@ -1338,10 +1338,10 @@
           <button type="button" id="clearAllStudentsBtn" class="btn btn-danger btn-sm">전체 명단 초기화</button>
         </div>
         <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.6;">
-          한 줄에 한 명씩 <strong>학번과 이름</strong>을 입력하세요. 아래 형식 모두 자동 인식됩니다:<br />
+          한 줄에 한 명씩 <strong>학번과 이름</strong>을 입력하세요. 아래 형식 모두 <code>10101</code> 형태로 자동 변환되어 표시됩니다:<br />
           - <code>10101 홍길동</code> (5자리 학번)<br />
-          - <code>1 1 1 홍길동</code> (학년 반 번호 띄어쓰기)<br />
-          - <code>1-1-1 홍길동</code> 또는 <code>1학년 1반 1번 홍길동</code><br />
+          - <code>1 1 1 홍길동</code> → <code>10101</code>로 변환<br />
+          - <code>1-1-1 홍길동</code> 또는 <code>1학년 1반 1번 홍길동</code> → <code>10101</code>로 변환<br />
           - <code>홍길동 10101</code> (이름 먼저 입력 / 엑셀 복사 붙여넣기)
         </p>
         <textarea id="bulkRosterTextarea" rows="6" style="width: 100%; margin-bottom: 8px;" placeholder="[입력 예시 - 클릭하여 바로 입력하세요]&#10;10101 홍길동&#10;1 1 1 홍길동&#10;1-1-1 홍길동&#10;1학년 1반 1번 홍길동"></textarea>
@@ -1866,7 +1866,7 @@
 
         const scopeStudents = appState.students
           .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
-          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          .sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
 
         const statusNameMap = {
           late: '지각',
@@ -1905,7 +1905,7 @@
             });
             if (stuEvents.length > 0) {
               count++;
-              lines.push(`- ${stu.no} ${stu.name}: ${stuEvents.join(' / ')}`);
+              lines.push(`- ${formatDisplayStudentNo(stu.no)} ${stu.name}: ${stuEvents.join(' / ')}`);
             }
           });
 
@@ -1929,7 +1929,7 @@
           const timeTag = rec.time ? `(${rec.time})` : '';
           const inheritedTag = rec.inheritedFromLabel ? `(${rec.inheritedFromLabel}~연동)` : '';
           const reasonTag = rec.reason ? ` - ${rec.reason}` : '';
-          lines.push(`- ${stu.no} ${stu.name}: ${label}${timeTag} ${typeTag}${inheritedTag}${reasonTag}`.trim());
+          lines.push(`- ${formatDisplayStudentNo(stu.no)} ${stu.name}: ${label}${timeTag} ${typeTag}${inheritedTag}${reasonTag}`.trim());
         });
 
         if (count === 0) {
@@ -2068,6 +2068,24 @@
         const c = String(parseInt(classNo, 10)).padStart(2, '0');
         const n = String(parseInt(number, 10)).padStart(2, '0');
         return `${g}${c}${n}`;
+      }
+
+      function formatDisplayStudentNo(studentNo) {
+        const raw = String(studentNo || '').trim();
+        if (!raw) return '';
+        let match = raw.match(/^(\d+)\s*학년\s*(\d+)\s*반\s*(\d+)\s*번?$/);
+        if (match) {
+          return formatStandardStudentNo(match[1], match[2], match[3]);
+        }
+        match = raw.match(/^(\d+)\s*[-/. ]\s*(\d+)\s*[-/. ]\s*(\d+)$/);
+        if (match) {
+          return formatStandardStudentNo(match[1], match[2], match[3]);
+        }
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length === 5) {
+          return digits;
+        }
+        return raw;
       }
 
       function normalizeDateInput(val) {
@@ -2544,9 +2562,10 @@
           .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
           .filter((stu) => {
             if (!query) return true;
-            return stu.no.toLowerCase().includes(query) || stu.name.toLowerCase().includes(query);
+            const dispNo = formatDisplayStudentNo(stu.no).toLowerCase();
+            return stu.no.toLowerCase().includes(query) || dispNo.includes(query) || stu.name.toLowerCase().includes(query);
           })
-          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          .sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
 
         let presentCount = 0;
         let lateCount = 0;
@@ -2589,6 +2608,7 @@
         }
 
         listContainer.innerHTML = filteredStudents.map((stu) => {
+          const dispNo = formatDisplayStudentNo(stu.no);
           const rec = dayRecords[stu.id];
           const isInherited = Boolean(rec && rec.inheritedFromId);
           const priorItems = getStudentPriorEventsSummary(dateStr, selectedPeriodId, stu.id);
@@ -2666,7 +2686,7 @@
           return `
             <div class="student-row ${rowStateClass}">
               <div class="student-info">
-                <span class="student-no">${escapeHtml(stu.no)}</span>
+                <span class="student-no">${escapeHtml(dispNo)}</span>
                 <span class="student-name">${escapeHtml(stu.name)}</span>
                 ${statusBadge}
                 ${habitualBadgeHtml}
@@ -2711,8 +2731,12 @@
 
         const targetStudents = appState.students
           .filter((stu) => matchesGradeClassFilter(stu, gFilter, cFilter))
-          .filter((stu) => !summaryQuery || stu.no.toLowerCase().includes(summaryQuery) || stu.name.toLowerCase().includes(summaryQuery))
-          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          .filter((stu) => {
+            if (!summaryQuery) return true;
+            const dispNo = formatDisplayStudentNo(stu.no).toLowerCase();
+            return stu.no.toLowerCase().includes(summaryQuery) || dispNo.includes(summaryQuery) || stu.name.toLowerCase().includes(summaryQuery);
+          })
+          .sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
 
         const dates = Object.keys(appState.records)
           .filter((d) => (!startDate || d >= startDate) && (!endDate || d <= endDate))
@@ -2722,6 +2746,7 @@
         const renderedRows = [];
 
         targetStudents.forEach((stu) => {
+          const dispNo = formatDisplayStudentNo(stu.no);
           let present = 0;
           let homeroomLate = 0;
           let periodLate = 0;
@@ -2820,7 +2845,7 @@
 
           renderedRows.push(`
             <tr>
-              <td><strong>${escapeHtml(stu.no)}</strong></td>
+              <td><strong>${escapeHtml(dispNo)}</strong></td>
               <td>${escapeHtml(stu.name)}${weeklyWarnHtml}</td>
               <td style="color:var(--success); font-weight:700;">${present}회</td>
               <td style="color:var(--danger); font-weight:700;">${homeroomLate}회</td>
@@ -2891,11 +2916,11 @@
         if (appState.students.length === 0) {
           setupList.innerHTML = `<div class="empty-state">등록된 학생이 없습니다. 위 입력란에서 명렬표를 일괄 등록해 주세요.</div>`;
         } else {
-          const sorted = [...appState.students].sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          const sorted = [...appState.students].sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
           setupList.innerHTML = sorted.map((stu) => `
             <div class="student-row">
               <div class="student-info">
-                <span class="student-no">${escapeHtml(stu.no)}</span>
+                <span class="student-no">${escapeHtml(formatDisplayStudentNo(stu.no))}</span>
                 <span class="student-name">${escapeHtml(stu.name)}</span>
               </div>
               <button type="button" class="btn btn-danger btn-sm" onclick="window._deleteStudent('${stu.id}')">삭제</button>
@@ -2931,9 +2956,9 @@
         if (!dl) return;
         const scopeStudents = appState.students
           .filter((stu) => matchesGradeClassFilter(stu, selectedGrade, selectedClass))
-          .sort((a, b) => a.no.localeCompare(b.no, 'ko', { numeric: true }));
+          .sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
         dl.innerHTML = scopeStudents
-          .map((stu) => `<option value="${escapeHtml(stu.no)} ${escapeHtml(stu.name)}"></option>`)
+          .map((stu) => `<option value="${escapeHtml(formatDisplayStudentNo(stu.no))} ${escapeHtml(stu.name)}"></option>`)
           .join('');
       }
 
@@ -3204,17 +3229,24 @@
         const queryLower = stuRaw.toLowerCase();
 
         let matched = scopeStudents.filter(
-          (stu) =>
-            `${stu.no} ${stu.name}`.toLowerCase() === queryLower ||
-            stu.no.toLowerCase() === queryLower ||
-            stu.name.toLowerCase() === queryLower
+          (stu) => {
+            const dispNo = formatDisplayStudentNo(stu.no).toLowerCase();
+            return `${dispNo} ${stu.name}`.toLowerCase() === queryLower ||
+              `${stu.no} ${stu.name}`.toLowerCase() === queryLower ||
+              dispNo === queryLower ||
+              stu.no.toLowerCase() === queryLower ||
+              stu.name.toLowerCase() === queryLower;
+          }
         );
 
         if (matched.length === 0) {
           matched = scopeStudents.filter(
-            (stu) =>
-              stu.no.toLowerCase().includes(queryLower) ||
-              stu.name.toLowerCase().includes(queryLower)
+            (stu) => {
+              const dispNo = formatDisplayStudentNo(stu.no).toLowerCase();
+              return stu.no.toLowerCase().includes(queryLower) ||
+                dispNo.includes(queryLower) ||
+                stu.name.toLowerCase().includes(queryLower);
+            }
           );
         }
 
@@ -3224,16 +3256,17 @@
         }
 
         if (matched.length > 1) {
-          const exactNo = matched.find((s) => s.no.toLowerCase() === queryLower);
+          const exactNo = matched.find((s) => formatDisplayStudentNo(s.no).toLowerCase() === queryLower || s.no.toLowerCase() === queryLower);
           if (exactNo) {
             matched = [exactNo];
           } else {
-            showToast(`동명이인/다수 검색됨(${matched.map((s) => `${s.no} ${s.name}`).join(', ')}). 학번으로 입력해 주세요.`);
+            showToast(`동명이인/다수 검색됨(${matched.map((s) => `${formatDisplayStudentNo(s.no)} ${s.name}`).join(', ')}). 학번으로 입력해 주세요.`);
             return;
           }
         }
 
         const targetStudent = matched[0];
+        const dispTargetNo = formatDisplayStudentNo(targetStudent.no);
         const threshold = getActiveThresholdTime();
         let finalTime = getCurrentTimeStr();
         if (timeRaw) {
@@ -3256,7 +3289,7 @@
         document.getElementById('quickStudentInput').value = '';
         document.getElementById('quickTimeInput').value = '';
         document.getElementById('quickStudentInput').focus();
-        showToast(`${targetStudent.no} ${targetStudent.name} · ${toastText}`);
+        showToast(`${dispTargetNo} ${targetStudent.name} · ${toastText}`);
       }
 
       function parseBulkStudentLine(line) {
@@ -3693,14 +3726,16 @@
               invalidLines++;
               return;
             }
-            const existing = appState.students.find((s) => s.no === parsed.no);
+            const normalizedNo = formatDisplayStudentNo(parsed.no);
+            const existing = appState.students.find((s) => formatDisplayStudentNo(s.no) === normalizedNo);
             if (existing) {
+              existing.no = normalizedNo;
               existing.name = parsed.name;
               updated++;
             } else {
               appState.students.push({
                 id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                no: parsed.no,
+                no: normalizedNo,
                 name: parsed.name
               });
               added++;
