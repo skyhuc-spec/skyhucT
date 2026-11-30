@@ -642,7 +642,7 @@
       font-weight: 900;
     }
 
-    /* 학생 명렬표 행 & 상태 배지 */
+    /* 학생 명렬표 행 & 상태 배지 (이름-버튼 밀착 + 사유 칸 확장) */
     .student-list {
       display: flex;
       flex-direction: column;
@@ -652,9 +652,9 @@
     .student-row {
       display: flex;
       flex-wrap: nowrap;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       padding: 6px 10px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-color);
@@ -694,6 +694,7 @@
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      min-width: 162px;
     }
 
     .student-no {
@@ -800,17 +801,19 @@
     }
 
     .action-group {
-      display: inline-flex;
+      display: flex;
+      flex: 1 1 auto;
       flex-wrap: nowrap;
       align-items: center;
       gap: 4px;
-      flex-shrink: 0;
+      min-width: 0;
     }
 
     .row-compact-btn {
       padding: 5px 9px !important;
       font-size: 12px !important;
       border-radius: 7px !important;
+      flex-shrink: 0;
     }
 
     .btn-warning-active {
@@ -832,12 +835,14 @@
       font-weight: 700;
       text-align: center;
       font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
     }
 
     .inline-absent-box {
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      flex-shrink: 0;
     }
 
     .inline-absent-box select,
@@ -847,7 +852,9 @@
     }
 
     .inline-reason-input {
-      width: 135px !important;
+      flex: 1 1 150px;
+      min-width: 140px;
+      width: auto !important;
     }
 
     @media (max-width: 640px) {
@@ -875,7 +882,6 @@
       .live-clock {
         font-size: 24px;
       }
-      /* 모바일에서 교시 버튼들을 3~4열로 깔끔하게 모아 표시 */
       .period-chip-grid {
         grid-template-columns: repeat(3, 1fr);
         gap: 5px;
@@ -898,7 +904,11 @@
       }
       .student-row {
         padding: 5px 8px;
-        gap: 5px;
+        gap: 6px;
+      }
+      .student-info {
+        min-width: 142px;
+        gap: 4px;
       }
       .student-name {
         font-size: 13px;
@@ -913,7 +923,7 @@
         font-size: 11px !important;
       }
       .inline-reason-input {
-        width: 115px !important;
+        min-width: 130px;
         padding: 4px 6px !important;
         font-size: 11px !important;
       }
@@ -1005,8 +1015,13 @@
 
     body.small-text-mode .student-row {
       padding: 3.5px 7px;
-      gap: 4px;
+      gap: 5px;
       border-radius: 7px;
+    }
+
+    body.small-text-mode .student-info {
+      min-width: 132px;
+      gap: 4px;
     }
 
     body.small-text-mode .student-no {
@@ -1050,7 +1065,7 @@
     }
 
     body.small-text-mode .inline-reason-input {
-      width: 95px !important;
+      min-width: 110px;
     }
 
     body.small-text-mode input[type="text"],
@@ -1094,6 +1109,10 @@
       font-size: 22px;
     }
 
+    body.large-text-mode .student-info {
+      min-width: 210px;
+    }
+
     body.large-text-mode .student-no {
       font-size: 15px;
       padding: 5px 10px;
@@ -1130,7 +1149,7 @@
     }
 
     body.large-text-mode .inline-reason-input {
-      width: 170px !important;
+      min-width: 170px;
     }
 
     body.large-text-mode input[type="text"],
@@ -1543,7 +1562,7 @@
       <div class="card">
         <div class="card-title">
           <span>🔔 조종례 및 교시별 시작(지각 기준) 시간표 설정</span>
-          <div class="action-group">
+          <div class="action-group" style="flex:0 0 auto;">
             <button type="button" id="addPeriodSlotBtn" class="btn btn-sm">+ 교시 추가</button>
             <button type="button" id="savePeriodScheduleBtn" class="btn btn-primary btn-sm">시간표 저장</button>
           </div>
@@ -2041,7 +2060,7 @@
         if (!appState.records[dateStr] || typeof appState.records[dateStr] !== 'object') {
           appState.records[dateStr] = {};
         }
-        if (!appState.records[dateStr][periodId] || typeof appState.records[dateStr][periodId] === 'object') {
+        if (!appState.records[dateStr][periodId] || typeof appState.records[dateStr][periodId] !== 'object') {
           appState.records[dateStr][periodId] = {};
           if (periodId === 'morning') {
             Object.keys(appState.records[dateStr]).forEach((k) => {
@@ -3162,7 +3181,7 @@
               ? '전체 학년·반 (교과 교사용)'
               : `${escapeHtml(info.grade)}학년 ${info.classNo === 'all' ? '전체 반' : escapeHtml(info.classNo) + '반'}`;
             return `
-              <div class="student-row">
+              <div class="student-row" style="justify-content: space-between;">
                 <div class="student-info">
                   <strong>${targetDesc}</strong> · 전용 PIN: <code>${escapeHtml(pin)}</code>
                 </div>
@@ -3178,7 +3197,7 @@
         } else {
           const sorted = [...appState.students].sort((a, b) => formatDisplayStudentNo(a.no).localeCompare(formatDisplayStudentNo(b.no), 'ko', { numeric: true }));
           setupList.innerHTML = sorted.map((stu) => `
-            <div class="student-row">
+            <div class="student-row" style="justify-content: space-between;">
               <div class="student-info">
                 <span class="student-no">${escapeHtml(formatDisplayStudentNo(stu.no))}</span>
                 <span class="student-name">${escapeHtml(stu.name)}</span>
@@ -3195,13 +3214,13 @@
             backupContainer.innerHTML = `<div class="empty-state" style="padding: 14px;">저장된 초기화 백업 버전이 없습니다.</div>`;
           } else {
             backupContainer.innerHTML = backups.map((bak) => `
-              <div class="student-row">
+              <div class="student-row" style="justify-content: space-between;">
                 <div class="student-info">
                   <span class="student-no">${escapeHtml(bak.createdAt)}</span>
                   <strong>${escapeHtml(bak.reason)}</strong>
                   <span style="font-size:12px; color:var(--text-muted);">(학생 ${bak.studentCount}명 · 기록 ${bak.recordDatesCount}일치)</span>
                 </div>
-                <div class="action-group">
+                <div class="action-group" style="flex:0 0 auto;">
                   <button type="button" class="btn btn-primary btn-sm" onclick="window._restoreBackupVersion('${escapeHtml(bak.id)}')">이 버전으로 복원</button>
                   <button type="button" class="btn btn-sm" onclick="window._deleteBackupVersion('${escapeHtml(bak.id)}')">삭제</button>
                 </div>
