@@ -325,17 +325,19 @@
 
     .period-chip-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
       gap: 6px;
       width: 100%;
     }
 
     .period-chip-btn {
-      display: inline-flex;
+      position: relative;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 6px 8px;
+      gap: 1px;
+      padding: 6px 6px;
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
@@ -346,6 +348,21 @@
       transition: all 0.15s ease;
       min-width: 0;
       white-space: nowrap;
+    }
+
+    .period-chip-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      line-height: 1.25;
+    }
+
+    .period-chip-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
     }
 
     .period-chip-btn:hover {
@@ -360,10 +377,8 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .period-chip-time {
-      font-size: 10.5px;
-      opacity: 0.85;
-      font-variant-numeric: tabular-nums;
+    .period-chip-btn.active .period-chip-sub {
+      color: rgba(255, 255, 255, 0.88);
     }
 
     .period-chip-badge {
@@ -887,12 +902,11 @@
         gap: 5px;
       }
       .period-chip-btn {
-        padding: 6px 4px;
+        padding: 5px 4px;
         font-size: 11.5px;
-        gap: 2px;
       }
-      .period-chip-time {
-        font-size: 10px;
+      .period-chip-sub {
+        font-size: 9.5px;
       }
       .tabs {
         gap: 5px;
@@ -932,9 +946,6 @@
     @media (max-width: 380px) {
       .period-chip-grid {
         grid-template-columns: repeat(3, 1fr);
-      }
-      .period-chip-time {
-        display: none;
       }
     }
 
@@ -984,17 +995,17 @@
     }
 
     body.small-text-mode .period-chip-grid {
-      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
       gap: 4px;
     }
 
     body.small-text-mode .period-chip-btn {
-      padding: 4px 4px;
-      font-size: 11px;
+      padding: 4px 3px;
+      font-size: 10.5px;
     }
 
-    body.small-text-mode .period-chip-time {
-      font-size: 9.5px;
+    body.small-text-mode .period-chip-sub {
+      font-size: 8.5px;
     }
 
     body.small-text-mode .stat-box {
@@ -1094,6 +1105,15 @@
 
     body.large-text-mode .live-clock {
       font-size: 36px;
+    }
+
+    body.large-text-mode .period-chip-btn {
+      font-size: 14px;
+      padding: 8px 6px;
+    }
+
+    body.large-text-mode .period-chip-sub {
+      font-size: 11.5px;
     }
 
     body.large-text-mode .tab-btn {
@@ -2815,13 +2835,18 @@
             if (r && (r.status === 'late' || r.status === 'early' || r.status === 'skip' || r.status === 'absent')) issueCount++;
           });
           const activeClass = p.id === selectedPeriodId ? 'active' : '';
-          const timeShort = normalizeTimeStr(p.time).slice(0, 5);
+          const effectiveTimeStr = p.id === 'morning'
+            ? normalizeTimeStr(appState.thresholdTime || p.time || '08:30:00')
+            : normalizeTimeStr(p.time);
+          const timeShort = effectiveTimeStr.slice(0, 5);
           const countBadge = issueCount > 0 ? `<span class="period-chip-badge">${issueCount}</span>` : '';
           return `
             <button type="button" class="period-chip-btn ${activeClass}" onclick="window._selectPeriod('${escapeHtml(p.id)}')">
-              <span>${escapeHtml(p.label)}</span>
-              <span class="period-chip-time">${timeShort}</span>
-              ${countBadge}
+              <span class="period-chip-main">
+                <span>${escapeHtml(p.label)}</span>
+                ${countBadge}
+              </span>
+              <span class="period-chip-sub">(${timeShort}부터)</span>
             </button>
           `;
         }).join('');
