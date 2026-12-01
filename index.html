@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>교사용 학급 지각·출결 체크 앱</title>
   <style>
     :root {
@@ -1367,7 +1370,7 @@
 
       <div class="form-group">
         <label for="entryRoomInput">공유 방 코드 (한글·영문·숫자)</label>
-        <input type="text" id="entryRoomInput" placeholder="예: 우리학교3학년" value="우리학교3학년" />
+        <input type="text" id="entryRoomInput" placeholder="예: 한들" value="한들" />
       </div>
 
       <!-- 관리자 모드 PIN 입력 -->
@@ -1751,7 +1754,14 @@
 
     window.syncCurrentRoomToFirebase = async function syncCurrentRoomToFirebase(roomCode, stateObj) {
       if (isApplyingRemoteFbUpdate || !fbDb) return;
-      const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+      const cleanRoom = String(roomCode || "한들").trim() || "한들";
+      const hasMeaningfulData = Boolean(
+        (Array.isArray(stateObj.students) && stateObj.students.length > 0) ||
+        (stateObj.teacherPins && Object.keys(stateObj.teacherPins).length > 0) ||
+        String(stateObj.adminPin || "").trim() !== "" ||
+        (stateObj.records && Object.keys(stateObj.records).length > 0)
+      );
+      if (!hasMeaningfulData) return;
       try {
         await setDoc(doc(fbDb, "attendanceRooms", cleanRoom), {
           roomStateJson: JSON.stringify(stateObj),
@@ -1773,7 +1783,7 @@
       try {
         const app = getApps().length ? getApps()[0] : initializeApp(cfg);
         fbDb = getFirestore(app);
-        const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+        const cleanRoom = String(roomCode || "한들").trim() || "한들";
 
         if (fbUnsubscribe) {
           fbUnsubscribe();
@@ -1810,11 +1820,38 @@
       }
     };
 
+    window.fetchRoomFromFirebase = async function fetchRoomFromFirebase(roomCode) {
+      const cfg = getStoredFirebaseConfig();
+      if (!cfg.apiKey || !cfg.projectId) {
+        return { ok: false, error: "Firebase 설정이 없습니다." };
+      }
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        const db = getFirestore(app);
+        const cleanRoom = String(roomCode || "한들").trim() || "한들";
+        const snap = await getDoc(doc(db, "attendanceRooms", cleanRoom));
+        if (!snap.exists()) {
+          return { ok: true, exists: false, data: null };
+        }
+        const raw = snap.data();
+        let parsed = null;
+        if (raw && raw.roomStateJson) {
+          parsed = JSON.parse(raw.roomStateJson);
+        } else if (raw && raw.payload) {
+          parsed = typeof raw.payload === "string" ? JSON.parse(raw.payload) : raw.payload;
+        }
+        return { ok: true, exists: Boolean(parsed), data: parsed };
+      } catch (err) {
+        console.error("Firebase 방 조회 오류:", err);
+        return { ok: false, error: err && err.message ? err.message : "네트워크 오류" };
+      }
+    };
+
     window.testFirebaseConnectionNow = async function testFirebaseConnectionNow(roomCode) {
       const cfg = getStoredFirebaseConfig();
       const app = getApps().length ? getApps()[0] : initializeApp(cfg);
       const db = getFirestore(app);
-      const cleanRoom = String(roomCode || "우리학교3학년").trim() || "우리학교3학년";
+      const cleanRoom = String(roomCode || "한들").trim() || "한들";
       await setDoc(doc(db, "attendanceRooms", cleanRoom), {
         pingAt: new Date().toISOString(),
         pingBy: FB_CLIENT_ID
@@ -1844,7 +1881,7 @@
               window.localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(nextCfg));
             }
           } catch (e) {}
-          const activeRoom = (document.getElementById("entryRoomInput")?.value || "우리학교3학년").trim();
+          const activeRoom = (document.getElementById("entryRoomInput")?.value || "한들").trim();
           const ok = await window.connectFirebaseRoom(activeRoom, window.__applyRemoteFirebaseState);
           if (ok && typeof window.__pushCurrentFirebaseState === "function") {
             await window.__pushCurrentFirebaseState();
@@ -1858,7 +1895,7 @@
 
       if (testBtn) {
         testBtn.addEventListener("click", async () => {
-          const activeRoom = (document.getElementById("entryRoomInput")?.value || "우리학교3학년").trim();
+          const activeRoom = (document.getElementById("entryRoomInput")?.value || "한들").trim();
           try {
             const exists = await window.testFirebaseConnectionNow(activeRoom);
             if (msgEl) {
@@ -1896,7 +1933,7 @@
       const memoryStorageFallback = {};
       let isPersistentStorageAvailable = false;
 
-      let currentRoomCode = '우리학교3학년';
+      let currentRoomCode = '한들';
       let selectedGrade = 'all';
       let selectedClass = 'all';
       let teacherAssignedGrade = 'all';
@@ -1908,7 +1945,7 @@
       };
 
       let appState = {
-        roomCode: '우리학교3학년',
+        roomCode: '한들',
         entryMode: 'admin',
         adminPin: '',
         thresholdTime: '08:30:00',
@@ -2305,7 +2342,7 @@
 
       function sanitizeRoomCode(raw) {
         const cleaned = String(raw || '').trim().replace(/[^\w가-힣ㄱ-ㅎㅏ-ㅣ\-]/g, '');
-        return cleaned || '우리학교3학년';
+        return cleaned || '한들';
       }
 
       function getRoomStorageKey(roomCode) {
@@ -2841,7 +2878,7 @@
           const timeShort = effectiveTimeStr.slice(0, 5);
           const countBadge = issueCount > 0 ? `<span class="period-chip-badge">${issueCount}</span>` : '';
           return `
-            <button type="button" class="period-chip-btn ${activeClass}" onclick="window._selectPeriod('${escapeHtml(p.id)}')">
+            <button type="button" class="period-chip-btn ${activeClass}" onclick="window._selectPeriod('${escapeHtml(p.id).replace(/'/g, '&#39;')}')">
               <span class="period-chip-main">
                 <span>${escapeHtml(p.label)}</span>
                 ${countBadge}
@@ -3210,7 +3247,7 @@
                 <div class="student-info">
                   <strong>${targetDesc}</strong> · 전용 PIN: <code>${escapeHtml(pin)}</code>
                 </div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="window._removeTeacherPin('${escapeHtml(pin)}')">삭제</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="window._removeTeacherPin('${escapeHtml(pin).replace(/'/g, '&#39;')}')">삭제</button>
               </div>
             `;
           }).join('');
@@ -3706,6 +3743,7 @@
         document.getElementById('enterAppBtn').addEventListener('click', async () => {
           const rawRoom = document.getElementById('entryRoomInput').value.trim();
           const errEl = document.getElementById('entryErrorMsg');
+          const enterBtn = document.getElementById('enterAppBtn');
           const chosenMode = appState.entryMode;
 
           if (!rawRoom) {
@@ -3714,57 +3752,89 @@
           }
 
           const cleanRoom = sanitizeRoomCode(rawRoom);
-
-          if (chosenMode === 'teacher') {
-            if (!doesRoomExistInStorage(cleanRoom)) {
-              errEl.textContent = `방 코드("${cleanRoom}")를 찾을 수 없습니다. 관리자가 먼저 개설한 방 코드를 정확히 입력해 주세요.`;
-              return;
-            }
-            loadRoomState(cleanRoom, 'teacher');
-
-            const enteredTPin = document.getElementById('teacherPinInput').value.trim();
-            const pinMap = appState.teacherPins || {};
-            if (Object.keys(pinMap).length === 0) {
-              errEl.textContent = '이 방에는 등록된 교사 전용 PIN이 없습니다. 관리자에게 PIN 발급을 요청해 주세요.';
-              return;
-            }
-            if (!enteredTPin || !pinMap[enteredTPin]) {
-              errEl.textContent = '등록된 교사 전용 PIN 번호와 일치하지 않습니다. 다시 확인해 주세요.';
-              return;
-            }
-            const assigned = pinMap[enteredTPin];
-            teacherAssignedGrade = assigned.grade === 'all' ? 'all' : String(assigned.grade || '3');
-            teacherAssignedClass = assigned.classNo === 'all' ? 'all' : (normalizeClassNumber(assigned.classNo) || '1');
-            selectedGrade = teacherAssignedGrade;
-            selectedClass = teacherAssignedClass;
-          } else {
-            loadRoomState(cleanRoom, 'admin');
-            const enteredAdminPin = document.getElementById('adminPinInput').value.trim();
-            if (appState.adminPin && enteredAdminPin !== appState.adminPin) {
-              errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
-              return;
-            }
-            teacherAssignedGrade = 'all';
-            teacherAssignedClass = 'all';
-            selectedGrade = 'all';
-            selectedClass = 'all';
-          }
-
-          saveState();
-          if (typeof window.connectFirebaseRoom === 'function') {
-            await window.connectFirebaseRoom(cleanRoom, window.__applyRemoteFirebaseState);
-          }
+          enterBtn.disabled = true;
+          enterBtn.textContent = '방 정보 확인 중...';
           errEl.textContent = '';
-          document.getElementById('entryOverlay').classList.remove('show');
-          selectedPeriodId = detectCurrentPeriodId();
-          switchTab('daily');
-          renderAll();
-          const welcomeTarget = chosenMode === 'teacher'
-            ? (teacherAssignedGrade === 'all'
-                ? '교과 교사(전 학년·반) 모드로 입장했습니다.'
-                : `${selectedGrade}학년 ${selectedClass}반 담임 모드로 입장했습니다.`)
-            : `관리자·제작 모드(${currentRoomCode})로 입장했습니다.`;
-          showToast(welcomeTarget);
+
+          try {
+            let remoteRes = { ok: false, exists: false, data: null };
+            if (typeof window.fetchRoomFromFirebase === 'function') {
+              remoteRes = await window.fetchRoomFromFirebase(cleanRoom);
+            }
+
+            if (remoteRes.ok && remoteRes.exists && remoteRes.data) {
+              currentRoomCode = cleanRoom;
+              applyParsedRoomData(remoteRes.data, chosenMode);
+              writeStorageItem(getRoomStorageKey(cleanRoom), JSON.stringify(appState));
+            } else {
+              loadRoomState(cleanRoom, chosenMode);
+            }
+
+            const hasLocalRoom = doesRoomExistInStorage(cleanRoom);
+            const hasRemoteRoom = Boolean(remoteRes.ok && remoteRes.exists && remoteRes.data);
+
+            if (chosenMode === 'teacher') {
+              if (!hasRemoteRoom && !hasLocalRoom) {
+                if (!remoteRes.ok) {
+                  errEl.textContent = `서버 연결에 실패했습니다(${remoteRes.error || '네트워크 확인 필요'}). 학교 Wi-Fi 차단 여부를 확인하거나 잠시 후 다시 시도해 주세요.`;
+                } else {
+                  errEl.textContent = `방 코드("${cleanRoom}")를 찾을 수 없습니다. 관리자가 먼저 개설한 방 코드를 정확히 입력해 주세요.`;
+                }
+                return;
+              }
+
+              const enteredTPin = document.getElementById('teacherPinInput').value.trim();
+              const pinMap = appState.teacherPins || {};
+              if (Object.keys(pinMap).length === 0) {
+                errEl.textContent = '이 방에는 등록된 교사 전용 PIN이 없습니다. 관리자에게 PIN 발급을 요청해 주세요.';
+                return;
+              }
+              if (!enteredTPin || !pinMap[enteredTPin]) {
+                errEl.textContent = '등록된 교사 전용 PIN 번호와 일치하지 않습니다. 다시 확인해 주세요.';
+                return;
+              }
+              const assigned = pinMap[enteredTPin];
+              teacherAssignedGrade = assigned.grade === 'all' ? 'all' : String(assigned.grade || '1');
+              teacherAssignedClass = assigned.classNo === 'all' ? 'all' : (normalizeClassNumber(assigned.classNo) || '1');
+              selectedGrade = teacherAssignedGrade;
+              selectedClass = teacherAssignedClass;
+            } else {
+              const enteredAdminPin = document.getElementById('adminPinInput').value.trim();
+              if (appState.adminPin && enteredAdminPin !== appState.adminPin) {
+                errEl.textContent = '관리자 비밀번호가 일치하지 않습니다.';
+                return;
+              }
+              teacherAssignedGrade = 'all';
+              teacherAssignedClass = 'all';
+              selectedGrade = 'all';
+              selectedClass = 'all';
+            }
+
+            writeStorageItem(META_KEY, JSON.stringify({ lastRoomCode: cleanRoom }));
+            writeStorageItem(getRoomStorageKey(cleanRoom), JSON.stringify(appState));
+
+            if (typeof window.connectFirebaseRoom === 'function') {
+              await window.connectFirebaseRoom(cleanRoom, window.__applyRemoteFirebaseState);
+            }
+            if (chosenMode === 'admin' && (hasRemoteRoom || hasLocalRoom)) {
+              saveState();
+            }
+
+            errEl.textContent = '';
+            document.getElementById('entryOverlay').classList.remove('show');
+            selectedPeriodId = detectCurrentPeriodId();
+            switchTab('daily');
+            renderAll();
+            const welcomeTarget = chosenMode === 'teacher'
+              ? (teacherAssignedGrade === 'all'
+                  ? '교과 교사(전 학년·반) 모드로 입장했습니다.'
+                  : `${selectedGrade}학년 ${selectedClass}반 담임 모드로 입장했습니다.`)
+              : `관리자·제작 모드(${currentRoomCode})로 입장했습니다.`;
+            showToast(welcomeTarget);
+          } finally {
+            enterBtn.disabled = false;
+            enterBtn.textContent = '입장하기';
+          }
         });
 
         document.getElementById('switchRoleBtn').addEventListener('click', () => {
@@ -4113,15 +4183,25 @@
         document.getElementById('summaryEndPickerHelper').value = today;
         document.getElementById('entryRoomInput').value = currentRoomCode;
 
+        ['entryRoomInput', 'adminPinInput', 'teacherPinInput'].forEach((inpId) => {
+          const el = document.getElementById(inpId);
+          if (el) {
+            el.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('enterAppBtn').click();
+              }
+            });
+          }
+        });
+
         syncEntryModeUI(appState.entryMode);
         bindEvents();
         updateClock();
         setInterval(updateClock, 1000);
         renderAll();
 
-        if (typeof window.connectFirebaseRoom === 'function') {
-          window.connectFirebaseRoom(currentRoomCode, window.__applyRemoteFirebaseState);
-        }
+        // 입장 버튼 클릭 시 선택한 방 코드로 Firestore 조회 및 실시간 연결 실행
       });
     })();
   </script>
